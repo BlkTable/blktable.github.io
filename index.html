@@ -14365,7 +14365,7 @@
     });
     // The invite belongs to the one form that has an interview to invite anybody to.
     // The two built-in pages are bilingual side by side already and do not read intro.rtl.
-    var rtlLab = (document.getElementById("bld-rtl") || {}).parentNode; if (rtlLab && rtlLab.style) rtlLab.style.display = isBuiltin ? "none" : "";
+    var rtlLab = (document.getElementById("bld-rtl") || {}).parentNode; if (rtlLab && rtlLab.style) rtlLab.style.display = isBuiltin ? "none" : "flex";   // its own inline layout is flex
     var showInvite = isBuiltin && builtinEditKey === "job_applications";
     ["bld-invite-lab", "bld-invite-row"].forEach(function (id) {
       var el = document.getElementById(id); if (el) el.style.display = showInvite ? "" : "none";
@@ -14550,13 +14550,15 @@
   // Wired once per render: the arrows move a question (with its edit box) one place, and the
   // condition lists fill themselves when opened.
   function wireBuiltinFields(host) {
-    host.addEventListener("click", function (e) {
+    // assigned, not added: the panel element stays between openings, and a listener per
+    // opening would move a question several places per click
+    host.onclick = function (e) {
       var b = e.target.closest && e.target.closest(".bl-up, .bl-down"); if (!b) return;
       var item = b.closest(".bl-item");
       if (b.classList.contains("bl-up")) { var p = item.previousElementSibling; if (p && p.classList.contains("bl-item")) item.parentNode.insertBefore(item, p); }
       else { var n = item.nextElementSibling; if (n && n.classList.contains("bl-item")) item.parentNode.insertBefore(n, item); }
       b.focus();
-    });
+    };
     [].slice.call(host.querySelectorAll(".bl-condf")).forEach(function (sel) {
       var col = sel.closest(".bl-item").getAttribute("data-col");
       builtinCondOptions(sel, col);

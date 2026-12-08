@@ -378,6 +378,12 @@ t('a built-in form offers only the question types its page can draw', () => {
     assert.ok(new RegExp('"' + t + '"').test(APPLY.slice(APPLY.indexOf('function buildExtraField'))), 'apply/ does not draw ' + t);
   });
 });
+t('an extra question asked only if a built-in answer is saved against the column', () => {
+  // the owner's "if so" case: Currently working? = Yes -> Where?. The picker offers "b:<col>"
+  // and the save must write the bare column, which is what apply/ and cast/ look up.
+  assert.ok(/value="' \+ key \+ '"[\s\S]{0,80}\(built-in\)/.test(SRC) && /var key = "b:" \+ d\.col;/.test(SRC), 'the picker no longer offers built-in questions');
+  assert.ok(/condKey\.indexOf\("b:"\) === 0\)[\s\S]{0,300}showIf = \{ field: condKey\.slice\(2\)/.test(SRC), 'the save no longer turns "b:<col>" into the column');
+});
 t('a task table keeps its Form tab, because its fields still need editing', () => {
   assert.ok(!/custom-tab-form"\)\.style\.display = isTask \? "none" : ""/.test(SRC),
     'the Form tab is hidden for task tables again, which leaves their questions uneditable');
