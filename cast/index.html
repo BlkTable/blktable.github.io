@@ -321,7 +321,9 @@
           var a = String((c && c.ar) || "").trim();
           el.appendChild(new Option(a ? v + " / " + a : v, v));
         });
-        el.value = keep;   // a restored draft keeps its answer if that answer still exists
+        // The draft is restored at load, before this config arrives, so an answer from the
+        // saved list (not on the shipped one) is put back from the draft here.
+        el.value = keep || (readDraft(draftK, Date.now()) || {})[el.id] || "";
       }
     });
   }

@@ -450,7 +450,9 @@
           var a = String((c && c.ar) || "").trim();
           el.appendChild(new Option(a ? v + " / " + a : v, v));
         });
-        el.value = keep;   // a restored draft keeps its answer if that answer still exists
+        // The draft is restored at load, before this config arrives, so an answer from the
+        // saved list (not on the shipped one) is put back from the draft here.
+        el.value = keep || (readDraft(draftK, Date.now()) || {})[el.id] || "";
       }
     });
   }
@@ -1017,7 +1019,7 @@
     }
     markInvalid("area_pick", false);
     var pickEl = document.getElementById("area_pick");
-    if (pickEl.style.display !== "none" && !pickEl.value) { markInvalid("area_pick", true); missing.push("area_pick"); }
+    if (pickEl.style.display !== "none" && !pickEl.value && !hiddenCols.living_area && isRequired("living_area", true)) { markInvalid("area_pick", true); missing.push("area_pick"); }
 
     // City is required only when the country is Jordan (the list is Jordan-only)
     if (!hiddenCols.city && selCountry.cc === "962" && !val("city")) { markInvalid("city", true); missing.push("city"); }

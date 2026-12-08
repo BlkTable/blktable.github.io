@@ -284,7 +284,9 @@
     background: var(--field-bg); color: var(--text); font-size: var(--fs-5); outline: none; width: 100%;
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
   }
-  input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(45,127,249,0.25); }
+  input:focus, .bl-edit textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(45,127,249,0.25); }
+  .bl-edit textarea { padding: 13px 15px; border-radius: 10px; border: 1px solid var(--field-border); background: var(--field-bg);
+    color: var(--text); font: inherit; font-size: var(--fs-4); outline: none; width: 100%; resize: vertical; line-height: 1.5; }
   /* The one vivid blue on the screen: whatever the primary action is. */
   button.primary {
     padding: 13px 16px; border-radius: 8px; border: none;

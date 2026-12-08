@@ -22,6 +22,8 @@ if (!chrome) {
 const STUB = `<script>
 (function () {
   window.__calls = [];
+  // a draft whose answer only exists on the saved list, restored before the config arrives
+  localStorage.setItem('blk_draft_job_applications', JSON.stringify({ v: 1, at: Date.now(), a: { how_found: 'Friend' } }));
   window.onerror = function (m, u, l) { fetch('/result', { method: 'POST', body: JSON.stringify(['FAIL page error: ' + m + ' line ' + l]) }); };
   function chain(data) {
     var res = { data: data, error: null }, c = {};
@@ -64,6 +66,7 @@ function run() {
   say('saved wording replaces the question', hl.textContent.trim().indexOf('Where did you hear about us? / من وين سمعت عنا؟') === 0, hl.textContent);
   say('saved answers replace the dropdown', [].map.call($('how_found').options, function (o) { return o.value; }).join('|') === '|Instagram|Friend',
       [].map.call($('how_found').options, function (o) { return o.value; }).join('|'));
+  say('a draft answer from the saved list survives the reload', $('how_found').value === 'Friend', $('how_found').value);
   say('optional question loses its star', $('education_level').closest('.field').querySelector('.req').style.display === 'none');
 
   // Jordan: the city list is the 12 governorates, the area list follows the city
