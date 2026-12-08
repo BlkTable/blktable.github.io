@@ -308,13 +308,13 @@ t('saved wording, answers and required reach the preview; nothing saved = as shi
   reset();
   const plain = API.builtinPreviewFields('job_applications').filter(f => f.id === 'b-how_found')[0];
   assert.strictEqual(plain.label, 'How did you find about the work opportunity?');
-  assert.deepStrictEqual(plain.options.map(o => o.en), ['Online', 'Employee at BLK', 'LinkedIn', 'Other']);
+  assert.strictEqual(plain.options.map(o => o.en).join('|'), 'Online|Employee at BLK|LinkedIn|Other');
   API.setQuestions('job_applications', { how_found: { en: 'Where did you hear about us?', ar: 'من وين سمعت عنا؟',
     choices: [{ v: 'Instagram', ar: 'انستغرام' }, { v: 'Friend', ar: '' }], required: false } });
   const f = API.builtinPreviewFields('job_applications').filter(f => f.id === 'b-how_found')[0];
   assert.strictEqual(f.label, 'Where did you hear about us?');
   assert.strictEqual(f.label_ar, 'من وين سمعت عنا؟');
-  assert.deepStrictEqual(f.options.map(o => o.en), ['Instagram', 'Friend']);
+  assert.strictEqual(f.options.map(o => o.en).join('|'), 'Instagram|Friend');
   assert.strictEqual(f.required, false);
   reset();
 });
