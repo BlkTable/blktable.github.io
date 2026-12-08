@@ -1801,6 +1801,15 @@
   .bl-edit summary { color: var(--muted); font-size: var(--fs-2); cursor: pointer; }
   .bl-edit[open] { display: grid; gap: 6px; }
   .bl-edit[open] summary { margin-bottom: 2px; }
+  .bl-item + .bl-item .bl-row { border-top: 1px solid rgba(var(--wash),0.05); }
+  .bl-row .bl-name { flex: 1; }
+  .bl-move { display: inline-flex; gap: 2px; }
+  .bl-move button { width: 26px; height: 26px; padding: 0; border-radius: 6px; border: 1px solid var(--line); background: transparent;
+    color: var(--muted); cursor: pointer; font-size: var(--fs-3); line-height: 1; }
+  .bl-move button:hover { color: var(--text); border-color: var(--line-2, var(--line)); }
+  .bl-cond { display: grid; gap: 6px; }
+  .bl-cond select { width: auto; max-width: 100%; min-height: 38px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--field-border);
+    background: var(--field-bg); color: var(--text); font-size: var(--fs-4); outline: none; font-family: inherit; }
   .u-inp { width: 100%; height: 44px; padding: 0 12px; margin-bottom: 10px; border-radius: 10px; border: 1px solid var(--field-border); background: var(--field-bg); color: var(--text); font-size: var(--fs-4); outline: none; }
   .u-inp:focus { border-color: var(--silver); }
   .u-chk { display: flex; align-items: center; gap: 8px; color: var(--text); font-size: var(--fs-4); cursor: pointer; flex: 1; min-width: 0; }
@@ -14141,7 +14150,12 @@
   }
   function addBuilderField(data) {
     var row = document.createElement("div"); row.className = "bld-field";
-    var typeOpts = FIELD_TYPES.map(function (t) { return '<option value="' + t.v + '">' + t.label + "</option>"; }).join("");
+    // apply/ and cast/ draw these; uploads, links, branch/staff pickers, phone and date-time
+    // are not built there, so a built-in form does not offer them (one already saved keeps its type).
+    var BUILTIN_EXTRA_TYPES = ["short_text", "long_text", "number", "date", "time", "dob", "since", "rating", "yesno", "dropdown", "multi_select", "email", "country"];
+    var typeOpts = FIELD_TYPES.filter(function (t) {
+      return builderMode !== "builtin" || BUILTIN_EXTRA_TYPES.indexOf(t.v) !== -1 || (data && data.type === t.v);
+    }).map(function (t) { return '<option value="' + t.v + '">' + t.label + "</option>"; }).join("");
     row.innerHTML =
       '<div class="r1"><span class="bld-drag" title="Drag to reorder">⠿</span><textarea class="lab" rows="1" placeholder="Question (English)"></textarea><textarea class="lab-ar" rows="1" placeholder="السؤال (عربي)" dir="rtl"></textarea></div>' +
       '<div class="r2"><select class="ftype">' + typeOpts + '</select>' +
@@ -14350,6 +14364,8 @@
       var el = document.getElementById(id); if (el) el.style.display = isBuiltin ? "" : "none";
     });
     // The invite belongs to the one form that has an interview to invite anybody to.
+    // The two built-in pages are bilingual side by side already and do not read intro.rtl.
+    var rtlLab = (document.getElementById("bld-rtl") || {}).parentNode; if (rtlLab && rtlLab.style) rtlLab.style.display = isBuiltin ? "none" : "";
     var showInvite = isBuiltin && builtinEditKey === "job_applications";
     ["bld-invite-lab", "bld-invite-row"].forEach(function (id) {
       var el = document.getElementById(id); if (el) el.style.display = showInvite ? "" : "none";
@@ -14458,10 +14474,57 @@
   // Can this built-in question be made optional/required? Core ones feed the hiring cycle
   // and the record itself; the country-only ones are required whenever they are asked.
   function builtinReqEditable(d) { return !d.core && !d.only && d.type !== "photo"; }
-  function builtinFieldsHtml(formKey, hidden, questions) {
+  // The order a built-in form asks its questions in: config.order, with any question it does
+  // not name (one added to the page later) kept right after the one it follows on the page.
+  // apply/ and cast/ do the same in builtinOrder(), from their own DEFAULT_ORDER.
+  function builtinOrderCols(formKey, saved) {
+    var dflt = (BUILTIN_SCHEMA[formKey] || []).map(function (d) { return d.col; });
+    var out = (Array.isArray(saved) ? saved : []).filter(function (c, i, a) { return dflt.indexOf(c) !== -1 && a.indexOf(c) === i; });
+    dflt.forEach(function (c, i) {
+      if (out.indexOf(c) !== -1) return;
+      out.splice(i ? out.indexOf(dflt[i - 1]) + 1 : 0, 0, c);
+    });
+    return out;
+  }
+  // Questions the job form fills in from an earlier answer: the phone's dial code, the City
+  // list and "Lebanese?" come from Country, the area list from City. Asking them first
+  // would show an empty list, so the editor refuses that order.
+  var BUILTIN_ORDER_NEEDS = { job_applications: { phone: "country", city: "country", is_lebanese: "country", living_area: "city" } };
+  function builtinOrderProblem(formKey, order) {
+    var needs = BUILTIN_ORDER_NEEDS[formKey] || {}, defs = BUILTIN_SCHEMA[formKey] || [];
+    var lab = function (c) { var d = defs.filter(function (x) { return x.col === c; })[0]; return d ? d.label : c; };
+    for (var c in needs) {
+      if (order.indexOf(c) !== -1 && order.indexOf(c) < order.indexOf(needs[c]))
+        return "“" + lab(c) + "” has to come after “" + lab(needs[c]) + "”, because it is filled in from that answer.";
+    }
+    return "";
+  }
+  // "Ask only if" on a built-in question can point at another built-in question (by its
+  // column) or at a saved extra question (by its id). Options are rebuilt on open, since
+  // extra questions are typed while the editor is open.
+  function builtinCondOptions(sel, selfCol) {
+    var keep = sel.getAttribute("data-keep") || sel.value;
+    var defs = BUILTIN_SCHEMA[builtinEditKey] || [];
+    var opts = ['<option value="">— always —</option>'];
+    defs.forEach(function (d) {
+      if (d.col !== selfCol && d.type !== "photo") opts.push('<option value="' + esc(d.col) + '">' + esc(d.label) + "</option>");
+    });
+    [].slice.call(bldHost().querySelectorAll(".bld-field[data-field-id]")).forEach(function (r) {
+      var id = r.getAttribute("data-field-id"), lab = (r.querySelector(".lab").value || "").trim() || "(untitled question)";
+      opts.push('<option value="' + esc(id) + '">' + esc(lab) + "</option>");
+    });
+    sel.innerHTML = opts.join("");
+    sel.value = keep;
+    if (keep && sel.value !== keep) {   // pointed at a question that is no longer there
+      sel.value = "";
+    }
+    sel.removeAttribute("data-keep");
+  }
+  function builtinFieldsHtml(formKey, hidden, questions, order) {
     var defs = BUILTIN_SCHEMA[formKey] || [];
     var qs = questions || {};
-    var rows = defs.map(function (d) {
+    var ordered = builtinOrderCols(formKey, order).map(function (c) { return defs.filter(function (d) { return d.col === c; })[0]; });
+    var rows = ordered.map(function (d) {
       var o = qs[d.col] || {};
       var shown = (o.en || "").trim() || d.label;
       var nm = '<span class="bl-name">' + esc(shown) +
@@ -14469,15 +14532,42 @@
       var right = d.core ? '<span class="bl-lock">🔒 required</span>'
         : '<label class="bl-toggle"><input type="checkbox" class="bl-cb" data-col="' + d.col + '" ' + (hidden.indexOf(d.col) === -1 ? "checked" : "") + "> on form</label>";
       var req = typeof o.required === "boolean" ? o.required : !d.optional;
-      var edit = '<details class="bl-edit" data-col="' + d.col + '"><summary>Edit wording' + (d.answers ? " &amp; answers" : "") + "</summary>" +
+      var edit = '<details class="bl-edit" data-col="' + d.col + '"><summary>Edit question</summary>' +
         '<input class="bl-en" placeholder="' + esc(d.label) + '" value="' + esc(o.en || "") + '">' +
         '<input class="bl-ar" dir="rtl" placeholder="' + esc(d.ar || "") + '" value="' + esc(o.ar || "") + '">' +
         (d.answers ? '<textarea class="bl-choices" rows="4" placeholder="One answer per line: English / عربي">' + esc(builtinChoiceLines(d, o)) + "</textarea>" : "") +
         (builtinReqEditable(d) ? '<label class="bl-toggle"><input type="checkbox" class="bl-req"' + (req ? " checked" : "") + "> required</label>" : "") +
+        // Not on core questions: the hiring link needs every one of them answered.
+        (d.core ? "" : '<div class="bl-cond"><label class="bl-toggle">ask only if <select class="bl-condf" data-keep="' + esc((o.showIf && o.showIf.field) || "") + '"></select></label>' +
+          '<input class="bl-condv" placeholder="answer, e.g. Yes (several: Yes, Maybe; empty = any answer)" value="' + esc(o.showIf && o.showIf.equals ? [].concat(o.showIf.equals).join(", ") : "") + '"></div>') +
         "</details>";
-      return '<div class="bl-row">' + nm + right + "</div>" + edit;
+      var move = '<span class="bl-move"><button type="button" class="bl-up" title="Move up" aria-label="Move ' + esc(shown) + ' up">↑</button>' +
+        '<button type="button" class="bl-down" title="Move down" aria-label="Move ' + esc(shown) + ' down">↓</button></span>';
+      return '<div class="bl-item" data-col="' + d.col + '"><div class="bl-row">' + move + nm + right + "</div>" + edit + "</div>";
     }).join("");
-    return '<div class="bld-fixed"><div class="bld-fixed-h">Built-in questions — untick one to remove it from the form (existing answers are kept). “Edit” changes its wording, answers or whether it is required; a box left empty keeps the original:</div>' + rows + "</div>";
+    return '<div class="bld-fixed"><div class="bld-fixed-h">Built-in questions — ↑ ↓ change the order, untick one to remove it from the form (existing answers are kept). “Edit question” changes its wording, answers, whether it is required and when it is asked; a box left empty keeps the original:</div>' + rows + "</div>";
+  }
+  // Wired once per render: the arrows move a question (with its edit box) one place, and the
+  // condition lists fill themselves when opened.
+  function wireBuiltinFields(host) {
+    host.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest(".bl-up, .bl-down"); if (!b) return;
+      var item = b.closest(".bl-item");
+      if (b.classList.contains("bl-up")) { var p = item.previousElementSibling; if (p && p.classList.contains("bl-item")) item.parentNode.insertBefore(item, p); }
+      else { var n = item.nextElementSibling; if (n && n.classList.contains("bl-item")) item.parentNode.insertBefore(n, item); }
+      b.focus();
+    });
+    [].slice.call(host.querySelectorAll(".bl-condf")).forEach(function (sel) {
+      var col = sel.closest(".bl-item").getAttribute("data-col");
+      builtinCondOptions(sel, col);
+      sel.addEventListener("mousedown", function () { builtinCondOptions(sel, col); });
+      sel.addEventListener("focus", function () { builtinCondOptions(sel, col); });
+    });
+  }
+  function serializeBuiltinOrder() {
+    var order = [].slice.call(document.querySelectorAll("#bld-builtin-note .bl-item")).map(function (it) { return it.getAttribute("data-col"); });
+    var dflt = (BUILTIN_SCHEMA[builtinEditKey] || []).map(function (d) { return d.col; });
+    return order.join() === dflt.join() ? null : order;   // unchanged = nothing saved, the page's own order
   }
   // config.questions = { col: { en, ar, choices: [{v, ar}], required } }, only what differs
   // from the page's own wording, so an untouched question stays exactly as shipped. Choice
@@ -14501,6 +14591,14 @@
       }
       var rq = box.querySelector(".bl-req");
       if (rq && rq.checked === !!d.optional) o.required = rq.checked;
+      var cf = box.querySelector(".bl-condf");
+      var on = cf && (cf.getAttribute("data-keep") || cf.value);   // data-keep = list never filled (load failed)
+      // only a question still on the form: one removed in this edit would hide this one forever
+      if (on && (defs.some(function (x) { return x.col === on; }) ||
+                 bldHost().querySelector('.bld-field[data-field-id="' + on + '"]'))) {
+        var cv = box.querySelector(".bl-condv").value.trim();
+        o.showIf = { field: on, equals: cv ? cv.split(/\s*,\s*/).filter(Boolean) : null };
+      }
       if (Object.keys(o).length) out[col] = o;
     });
     return out;
@@ -14527,6 +14625,13 @@
       var lab = (r.querySelector(".lab").value || "").trim() || "(untitled question)";
       opts.push('<option value="' + esc(key) + '"' + (key === keep ? " selected" : "") + ">" + esc(lab) + "</option>");
     });
+    // On a built-in form an extra question can also hang off a built-in one ("Currently
+    // working?" = Yes → "Where?"). Keyed "b:<col>"; saved as show_if.field = the column.
+    if (builderMode === "builtin") (BUILTIN_SCHEMA[builtinEditKey] || []).forEach(function (d) {
+      if (d.type === "photo") return;
+      var key = "b:" + d.col;
+      opts.push('<option value="' + key + '"' + (key === keep ? " selected" : "") + ">" + esc(d.label) + " (built-in)</option>");
+    });
     sel.innerHTML = opts.join("");
     sel.value = [].slice.call(sel.options).some(function (o) { return o.value === keep; }) ? keep : "";
     syncCondRow(row);
@@ -14542,6 +14647,16 @@
       var target = null;
       if (c.field) target = rows.filter(function (r) { return r.getAttribute("data-field-id") === c.field; })[0];
       else if (c.idx != null) target = rows[c.idx];
+      // a built-in question it depends on is not a row: it is offered as "b:<col>"
+      var onBuiltin = !target && builderMode === "builtin" && (c.field || c.bcol) &&
+        (BUILTIN_SCHEMA[builtinEditKey] || []).some(function (d) { return d.col === (c.field || c.bcol); });
+      if (onBuiltin) {
+        refreshCondSelect(row);
+        row.querySelector(".fcond").value = "b:" + (c.field || c.bcol);
+        row.querySelector(".fcondv").value = c.equals == null ? "" : (Array.isArray(c.equals) ? c.equals.join(", ") : String(c.equals));
+        syncCondRow(row);
+        return;
+      }
       if (!target) return;   // the question it depended on is gone, and the condition goes with it
       refreshCondSelect(row);
       row.querySelector(".fcond").value = target.getAttribute("data-row-key");
@@ -14585,7 +14700,7 @@
       builtinTable[formKey] = { id: editingTableId, name: row.name, name_ar: row.name_ar, config: cfg };
       document.getElementById("bld-name").value = builtinName(formKey);
       document.getElementById("bld-name-ar").value = builtinNameAr(formKey);
-      document.getElementById("bld-builtin-note").innerHTML = builtinFieldsHtml(formKey, cfg.hidden || [], cfg.questions);
+      document.getElementById("bld-builtin-note").innerHTML = builtinFieldsHtml(formKey, cfg.hidden || [], cfg.questions, cfg.order);
       setIntroInputs(cfg.intro);
       setPublicTitleInputs(cfg.title, formKey);
       setInviteInput(cfg.interviewMsg);
@@ -14596,6 +14711,8 @@
       var fields = (res && res.data) || [];
       fields.forEach(function (f) { editingFieldIds.push(f.id); addBuilderField({ id: f.id, label: f.label, labelAr: f.label_ar, type: f.type, opts: optsToString(f.options), answers: Array.isArray(f.options) ? f.options : null, required: f.required, internal: f.internal, branch_edit: f.branch_edit, linkRec: linkRecordOptions(f.options), keepOpts: keptOptions(f.options), afterField: f.after_field, showIf: f.show_if, scoring: f.scoring }); });
       resolveCondPending();
+      // after the extra questions, so a built-in question asked only if one of them is answered keeps its condition
+      wireBuiltinFields(document.getElementById("bld-builtin-note"));
       requestAnimationFrame(growAllBld);
     }).catch(function () { msg.textContent = ""; });
   }
@@ -15054,7 +15171,10 @@
       // yet and the condition is finished off after the rows are written.
       var condSel = rows[i].querySelector(".fcond");
       var condKey = condSel ? condSel.value : "", condOnIdx = null, showIf = null, equals = null;
-      if (condKey) {
+      if (condKey && condKey.indexOf("b:") === 0) {   // hangs off a built-in question: the column is the reference
+        var bcv = (rows[i].querySelector(".fcondv").value || "").trim();
+        showIf = { field: condKey.slice(2), equals: bcv ? bcv.split(/\s*,\s*/).filter(Boolean) : null };
+      } else if (condKey) {
         for (var j = 0; j < rows.length; j++) if (rows[j].getAttribute("data-row-key") === condKey) condOnIdx = j;
         if (condOnIdx != null) {
           var cv = (rows[i].querySelector(".fcondv").value || "").trim();
@@ -15193,6 +15313,9 @@
     if (builderMode === "builtin") {
       var hidden = [];
       [].slice.call(document.querySelectorAll("#bld-builtin-note .bl-cb")).forEach(function (cb) { if (!cb.checked) hidden.push(cb.getAttribute("data-col")); });
+      var builtinOrder = serializeBuiltinOrder();
+      var orderProblem = builtinOrderProblem(builtinEditKey, builtinOrder || []);
+      if (orderProblem) { msg.set(orderProblem, "err"); return; }
       // `title` joins hidden and intro as a key that actually reaches the public page:
       // get_form_config hands the built-in table's config back as it is, so /apply and
       // /cast can read it. (That is not true of a CUSTOM form, whose public page reads the
@@ -15203,6 +15326,7 @@
       // saving Casting cannot clear a message it was never offered a box to edit.
       tableUpdate.config = Object.assign({}, prevCfg, {
         hidden: hidden, intro: serializeIntro(), title: serializePublicTitle(), questions: serializeBuiltinQuestions(),
+        order: builtinOrder,
         interviewMsg: builtinEditKey === "job_applications" ? serializeInviteMsg() : (prevCfg.interviewMsg || null)
       });
     } else {
@@ -16364,6 +16488,8 @@
     var hidden = builtinHidden[formKey] || [];
     var extras = (builtinExtra[formKey] || []).slice();
     var qs = (builtinConfig[formKey] || {}).questions || {};
+    defs = builtinOrderCols(formKey, (builtinConfig[formKey] || {}).order)
+      .map(function (c) { return defs.filter(function (d) { return d.col === c; })[0]; });
     var out = [];
     defs.forEach(function (d) {
       if (!d.core && hidden.indexOf(d.col) !== -1) return;
