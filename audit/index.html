@@ -1096,8 +1096,10 @@ td.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
     var body = "";
     if (SET.tab === "stores") {
       var pulled = Object.keys(CAT.profiles).map(function (k) { return CAT.profiles[k].tvcl_pulled_at; }).filter(Boolean).sort().pop();
+      var synced = Object.keys(CAT.profiles).map(function (k) { return CAT.profiles[k].store_leader_synced_at; }).filter(Boolean).sort().pop();
       body = '<div class="panel"><h2>Stores</h2><p class="hint" style="margin:0">The store list is BLK Tables branches: ' + CAT.branches.length + " in the audit, " + (CAT.allBranches.length - CAT.branches.length) + " left out (In audit = No; they stay in BLK Tables for other forms). These details drive report routing and drive-thru N/A. " +
-        "Shop leader names and phones come from TVCL fleet: " + (pulled ? "last pulled " + esc(String(pulled).slice(0, 10)) : "not pulled yet") + ". A pull only fills blanks, so edits here are kept.</p></div>" +
+        (synced ? "Shop leader names and phones come from the cashier dashboard every hour (last copy " + esc(String(synced).slice(0, 16).replace("T", " ")) + " UTC). Greyed ones are managed there: change the leader in cashier, not here. Stores cashier has no leader for stay editable."
+                : "Shop leader names and phones come from TVCL fleet: " + (pulled ? "last pulled " + esc(String(pulled).slice(0, 10)) : "not pulled yet") + ". A pull only fills blanks, so edits here are kept.") + "</p></div>" +
         '<div class="tbl"><table><thead><tr><th>Store</th><th>In audit</th><th>Market</th><th>Ownership</th><th>Drive-thru</th><th>Store leader</th><th>Phone</th><th>Leader email</th><th>Leader login</th><th>Franchisee</th><th>Franchisee email</th><th>Area leader</th></tr></thead><tbody>' +
         CAT.allBranches.map(function (b) {
           var p = CAT.profiles[b.id] || {}, fr = p.ownership === "Franchise", co = p.ownership === "Company";
@@ -1107,7 +1109,7 @@ td.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
             '<td><select data-sp="' + b.id + '" data-k="market"><option value="">-</option>' + MARKETS.map(function (m) { return "<option" + (m === p.market ? " selected" : "") + ">" + m + "</option>"; }).join("") + "</select></td>" +
             '<td><select data-sp="' + b.id + '" data-k="ownership"><option value="">-</option>' + ["Company", "Franchise"].map(function (m) { return "<option" + (m === p.ownership ? " selected" : "") + ">" + m + "</option>"; }).join("") + "</select></td>" +
             '<td><select data-sp="' + b.id + '" data-k="drive_thru"><option value="">Not set</option><option value="true"' + (p.drive_thru === true ? " selected" : "") + '>Yes</option><option value="false"' + (p.drive_thru === false ? " selected" : "") + ">No</option></select></td>" +
-            "<td>" + inp("store_leader_name") + "</td><td>" + inp("store_leader_phone") + "</td><td>" + inp("store_leader_email", co ? "needed for reports" : "") + "</td>" +
+            "<td>" + inp("store_leader_name", "", !!p.store_leader_synced_at) + "</td><td>" + inp("store_leader_phone", "", !!p.store_leader_synced_at) + "</td><td>" + inp("store_leader_email", co ? "needed for reports" : "") + "</td>" +
             '<td><select data-sp="' + b.id + '" data-k="store_leader_user_id">' + userOptions(p.store_leader_user_id) + "</select></td>" +
             "<td>" + inp("partner_name", "", co) + "</td><td>" + inp("partner_email", fr ? "needed for reports" : "", co) + "</td>" +
             '<td><select data-sp="' + b.id + '" data-k="area_leader_id"><option value="">None</option>' + CAT.areas.map(function (a) { return '<option value="' + a.id + '"' + (a.id === p.area_leader_id ? " selected" : "") + ">" + esc(a.name) + "</option>"; }).join("") + "</select></td></tr>";
