@@ -65,9 +65,13 @@ new vm.Script('(function(){' +
   '\n  var builtinExtra = { job_applications: [], casting: [] };' +
   '\n  var builtinConfig = { job_applications: {}, casting: {} };' +
   grabFn(SRC, 'builtinPreviewFields', 'index.html') +
-  '\n this.API={BUILTIN_SCHEMA,BUILTIN_PUBLIC_TITLE,BUILTIN_DEFAULT_NAME,builtinPreviewFields,' +
+  grabFn(SRC, 'builtinOrderCols', 'index.html') +
+  grabObj(SRC, 'BUILTIN_ORDER_NEEDS', 'index.html') +
+  grabFn(SRC, 'builtinOrderProblem', 'index.html') +
+  '\n this.API={BUILTIN_SCHEMA,BUILTIN_PUBLIC_TITLE,BUILTIN_DEFAULT_NAME,builtinPreviewFields,builtinOrderCols,builtinOrderProblem,' +
   'setHidden:function(k,v){builtinHidden[k]=v;},setExtra:function(k,v){builtinExtra[k]=v;},' +
-  'setQuestions:function(k,v){builtinConfig[k]={questions:v};}};' +
+  'setQuestions:function(k,v){builtinConfig[k]={questions:v};},' +
+  'setOrder:function(k,v){builtinConfig[k]=Object.assign({},builtinConfig[k],{order:v});}};' +
   '}).call(this)').runInContext(ctx);
 const API = ctx.API;
 
@@ -329,6 +333,56 @@ t('both public pages apply saved questions and honour required from them', () =>
     assert.ok(/isRequired\(/.test(p[1].slice(p[1].indexOf('addEventListener("submit"'))), p[0] + ' validation ignores the saved required');
     assert.ok(!/innerHTML[^;\n]*\b(o\.en|o\.ar|c\.v|c\.ar)/.test(p[1]), p[0] + ' puts typed text in with innerHTML');
   });
+});
+// ---- question order, ask-only-if, thank-you (2026-12-08) ----
+t('each public page knows the same questions in the same default order as the dashboard', () => {
+  [['job_applications', APPLY, 'apply/index.html'], ['casting', CAST, 'cast/index.html']].forEach(function (p) {
+    const m = /var DEFAULT_ORDER = (\[[^\]]*\]);/.exec(p[1]);
+    assert.ok(m, p[2] + ' has no DEFAULT_ORDER');
+    assert.strictEqual(JSON.stringify(JSON.parse(m[1])), JSON.stringify(API.BUILTIN_SCHEMA[p[0]].map(d => d.col)), p[2]);
+  });
+});
+t('a saved order is followed, and a question it does not name stays after its neighbour', () => {
+  const o = API.builtinOrderCols('casting', ['photo', 'full_name']);
+  assert.strictEqual(o.join(), 'photo,full_name,date_of_birth,phone,branch,university_student,ever_acted');
+  assert.strictEqual(API.builtinOrderCols('casting', null).join(), API.BUILTIN_SCHEMA.casting.map(d => d.col).join());
+  assert.strictEqual(API.builtinOrderCols('casting', ['nope', 'phone', 'phone', 'full_name']).join(), 'phone,branch,university_student,ever_acted,photo,full_name,date_of_birth');   // unknown and repeated names dropped; each unnamed one follows its page neighbour
+});
+t('the preview follows the saved order', () => {
+  reset(); API.setOrder('casting', ['photo', 'full_name', 'date_of_birth', 'phone', 'branch', 'university_student', 'ever_acted']);
+  assert.strictEqual(API.builtinPreviewFields('casting')[0].id, 'b-photo');
+  API.setOrder('casting', null);
+});
+t('an order that asks City before Country (or Area before City) is refused', () => {
+  const job = API.BUILTIN_SCHEMA.job_applications.map(d => d.col);
+  assert.strictEqual(API.builtinOrderProblem('job_applications', job), '');
+  const bad = job.filter(c => c !== 'city'); bad.unshift('city');
+  assert.ok(/City/.test(API.builtinOrderProblem('job_applications', bad)));
+  const bad2 = job.filter(c => c !== 'living_area'); bad2.splice(bad2.indexOf('city'), 0, 'living_area');
+  assert.ok(/Living area/.test(API.builtinOrderProblem('job_applications', bad2)));
+});
+t('both public pages read the order and the thank-you text and apply "ask only if"', () => {
+  [['apply/index.html', APPLY], ['cast/index.html', CAST]].forEach(function (p) {
+    assert.ok(/res\.data\.order/.test(p[1]), p[0] + ' ignores config.order');
+    assert.ok(/res\.data\.intro && res\.data\.intro\.thanks/.test(p[1]), p[0] + ' ignores the thank-you text');
+    assert.ok(/nullOff\(\{/.test(p[1]), p[0] + ' sends answers to questions that were not asked');
+    assert.ok(/thanksText\) \{[^}]*textContent = thanksText/.test(p[1]), p[0] + ' puts the thank-you text in without textContent');
+  });
+});
+t('a built-in form offers only the question types its page can draw', () => {
+  const m = /var BUILTIN_EXTRA_TYPES = (\[[^\]]*\]);/.exec(SRC);
+  assert.ok(m, 'BUILTIN_EXTRA_TYPES is gone');
+  const types = JSON.parse(m[1]);
+  ['photo', 'media', 'file', 'link', 'branch', 'staff', 'phone', 'datetime'].forEach(t => assert.ok(types.indexOf(t) === -1, t + ' is offered but apply/ cannot draw it'));
+  types.filter(t => !['short_text', 'long_text', 'yesno', 'dropdown'].includes(t)).forEach(function (t) {
+    assert.ok(new RegExp('"' + t + '"').test(APPLY.slice(APPLY.indexOf('function buildExtraField'))), 'apply/ does not draw ' + t);
+  });
+});
+t('an extra question asked only if a built-in answer is saved against the column', () => {
+  // the owner's "if so" case: Currently working? = Yes -> Where?. The picker offers "b:<col>"
+  // and the save must write the bare column, which is what apply/ and cast/ look up.
+  assert.ok(/value="' \+ key \+ '"[\s\S]{0,80}\(built-in\)/.test(SRC) && /var key = "b:" \+ d\.col;/.test(SRC), 'the picker no longer offers built-in questions');
+  assert.ok(/condKey\.indexOf\("b:"\) === 0\)[\s\S]{0,300}showIf = \{ field: condKey\.slice\(2\)/.test(SRC), 'the save no longer turns "b:<col>" into the column');
 });
 t('a task table keeps its Form tab, because its fields still need editing', () => {
   assert.ok(!/custom-tab-form"\)\.style\.display = isTask \? "none" : ""/.test(SRC),

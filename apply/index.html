@@ -117,6 +117,12 @@
   .file-row.invalid .file-btn { border-color: var(--danger); box-shadow: 0 0 0 2px rgba(255,107,107,0.3); }
   input[type="file"] { display: none; }
   .hint { color: var(--muted); font-size: 0.76rem; margin-top: 6px; }
+  /* a question whose "ask only if" is not met; a class, because style.display belongs to the country logic */
+  .cond-off { display: none !important; }
+  .checks { display: grid; gap: 8px; }
+  .checks label { display: flex; align-items: center; gap: 10px; font-weight: 400; margin: 0; cursor: pointer; }
+  .checks input { width: 18px; height: 18px; flex: 0 0 auto; }
+  .checks.invalid { outline: 2px solid var(--danger); outline-offset: 4px; border-radius: 6px; }
   .submit {
     width: 100%; margin-top: 22px; padding: 14px 16px; border-radius: 8px; border: none;
     background: var(--accent);
@@ -462,8 +468,94 @@
       renderIntro(res.data.intro);
       applyHeading(res.data.title);
       applyQuestions(res.data.questions);
+      savedOrder = res.data.order || null;
+      thanksText = ((res.data.intro && res.data.intro.thanks) || "").trim();
+      layout();
+      applyConditions();
     }
   }).catch(function () {});
+
+  // ---- Question order (config.order) ----
+  // The page's own order, by column. The dashboard's BUILTIN_SCHEMA lists the same columns
+  // in the same order; a test holds the two together.
+  var DEFAULT_ORDER = ["full_name", "name_en", "name_ar", "email", "national_id", "date_of_birth", "country", "phone",
+    "how_found", "city", "is_lebanese", "living_area", "gender", "work_type", "currently_working", "education_level",
+    "favorite_drink", "why_join", "photo"];
+  var savedOrder = null, thanksText = "";
+  // The saved order, with any question it does not name kept after the one it follows here.
+  function builtinOrder(saved) {
+    var out = (Array.isArray(saved) ? saved : []).filter(function (c, i, a) { return DEFAULT_ORDER.indexOf(c) !== -1 && a.indexOf(c) === i; });
+    DEFAULT_ORDER.forEach(function (c, i) {
+      if (out.indexOf(c) !== -1) return;
+      out.splice(i ? out.indexOf(DEFAULT_ORDER[i - 1]) + 1 : 0, 0, c);
+    });
+    return out;
+  }
+  // Puts each built-in question, with the extra questions placed after it, in the saved
+  // order. Runs after the config and after the extra questions arrive; doing it twice is harmless.
+  function layout() {
+    if (!savedOrder) return;
+    var groups = builtinOrder(savedOrder).map(function (col) {
+      var w = builtinWrap(col); if (!w) return null;
+      var g = [w], n = w.nextElementSibling;
+      while (n && n.getAttribute("data-after") === col) { g.push(n); n = n.nextElementSibling; }
+      return g;
+    }).filter(Boolean);
+    if (!groups.length) return;
+    var parent = groups[0][0].parentNode, all = [].concat.apply([], groups);
+    var first = [].filter.call(parent.children, function (ch) { return all.indexOf(ch) !== -1; })[0];
+    var mark = document.createComment("questions");
+    parent.insertBefore(mark, first);
+    var at = mark;
+    groups.forEach(function (g) { g.forEach(function (el) { parent.insertBefore(el, at.nextSibling); at = el; }); });
+    parent.removeChild(mark);
+  }
+
+  // ---- Ask only if ----
+  // A built-in question's config.questions[col].showIf, or an extra question's
+  // app_fields.show_if = { field: <column or extra id>, equals: [answers] | null (= any answer) }.
+  // Same rule as the custom forms (f/ condMet). A question whose condition is not met is
+  // hidden, not required, and sent empty.
+  var condOff = {};
+  function extraValue(x) { return x.get ? x.get() : String(x.el.value || "").trim(); }
+  function knownQuestion(key) { return !!builtinWrap(key) || extraControls.some(function (x) { return x.f.id === key; }); }
+  function answerOf(key) {
+    if (condOff[key]) return "";
+    var x = extraControls.filter(function (c) { return c.f.id === key; })[0];
+    if (x) return extraValue(x);
+    var w = builtinWrap(key); if (!w || w.style.display === "none") return "";
+    var el = document.getElementById(HIDE_MAP[key] || ANCHOR_IDS[key] || key);
+    return el && el.value != null ? String(el.value).trim() : "";
+  }
+  function condMet(c) {
+    if (!c || !c.field || !knownQuestion(c.field)) return true;   // pointing at nothing = always asked
+    var v = answerOf(c.field);
+    if (c.equals == null) return v !== "";
+    var want = [].concat(c.equals), parts = v.split(/\s*,\s*/);
+    return want.some(function (w) { w = String(w); return w === v || parts.indexOf(w) !== -1; });
+  }
+  function applyConditions() {
+    if (!extraControls) return;   // the first draft read runs before the extra-questions code has set up
+    var rules = [];
+    Object.keys(qCfg).forEach(function (col) {
+      var s = qCfg[col] && qCfg[col].showIf;
+      if (s && s.field) rules.push({ key: col, c: s, wrap: builtinWrap(col) });
+    });
+    extraControls.forEach(function (x) { if (x.f.show_if && x.f.show_if.field) rules.push({ key: x.f.id, c: x.f.show_if, wrap: x.wrap }); });
+    // a question behind a question settles in a few passes, as on the custom forms
+    for (var pass = 0; pass < 8; pass++) {
+      var changed = false;
+      rules.forEach(function (r) {
+        var off = !condMet(r.c);
+        if (!!condOff[r.key] !== off) { changed = true; if (off) condOff[r.key] = true; else delete condOff[r.key]; }
+      });
+      if (!changed) break;
+    }
+    rules.forEach(function (r) { if (r.wrap) r.wrap.classList.toggle("cond-off", !!condOff[r.key]); });
+  }
+  function nullOff(d) { Object.keys(condOff).forEach(function (k) { if (k in d) d[k] = null; }); return d; }
+  document.getElementById("form").addEventListener("input", applyConditions);
+  document.getElementById("form").addEventListener("change", applyConditions);
 
   // Rotatable link gate: only blocks when the token is explicitly invalid; any error fails open.
   function getParam(n) { var m = new RegExp("[?&]" + n + "=([^&]+)").exec(location.search); return m ? decodeURIComponent(m[1]) : ""; }
@@ -967,6 +1059,7 @@
     restoreFormAnswers(formEl, answers);
     syncArea();
     [].slice.call(formEl.querySelectorAll("textarea")).forEach(function (t) { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; });
+    applyConditions();   // restored answers can open or close "ask only if" questions
     showDraftNote(!!restoredPhoto);
   }
   loadDraft();
@@ -1001,8 +1094,8 @@
     var JO = isJordanForm();
     var REQUIRED = (JO ? NAME_EN.concat(NAME_AR, ["email"]) : ["full_name"]).concat(["dob", "how_found", "living_area", "gender",
                     "work_type", "currently_working", "education_level", "favorite_drink"])
-                    .filter(function (id) { return !hiddenCols[id] && isRequired(id, true); });
-    if (!hiddenCols.why_join && isRequired("why_join", false)) REQUIRED.push("why_join");
+                    .filter(function (id) { return !hiddenCols[id] && !condOff[id] && isRequired(id, true); });
+    if (!hiddenCols.why_join && !condOff.why_join && isRequired("why_join", false)) REQUIRED.push("why_join");
     NAME_EN.concat(NAME_AR, ["email", "full_name"]).forEach(function (id) { markInvalid(id, false); });
     REQUIRED.forEach(function (id) { markInvalid(id, false); });
     markInvalid("phone_local", false);
@@ -1019,13 +1112,13 @@
     }
     markInvalid("area_pick", false);
     var pickEl = document.getElementById("area_pick");
-    if (pickEl.style.display !== "none" && !pickEl.value && !hiddenCols.living_area && isRequired("living_area", true)) { markInvalid("area_pick", true); missing.push("area_pick"); }
+    if (pickEl.style.display !== "none" && !pickEl.value && !hiddenCols.living_area && !condOff.living_area && isRequired("living_area", true)) { markInvalid("area_pick", true); missing.push("area_pick"); }
 
     // City is required only when the country is Jordan (the list is Jordan-only)
-    if (!hiddenCols.city && selCountry.cc === "962" && !val("city")) { markInvalid("city", true); missing.push("city"); }
+    if (!hiddenCols.city && !condOff.city && selCountry.cc === "962" && !val("city")) { markInvalid("city", true); missing.push("city"); }
 
     // "Are you Lebanese?" is asked (and required) only when the country is Lebanon
-    if (!hiddenCols.is_lebanese && selCountry.cc === "961" && !val("is_lebanese")) { markInvalid("is_lebanese", true); missing.push("is_lebanese"); }
+    if (!hiddenCols.is_lebanese && !condOff.is_lebanese && selCountry.cc === "961" && !val("is_lebanese")) { markInvalid("is_lebanese", true); missing.push("is_lebanese"); }
 
     // Phone: strip non-digits + any leading zero, then length-check for the selected country.
     var local = phoneLocal.value.replace(/\D/g, "").replace(/^0+/, "");
@@ -1059,7 +1152,8 @@
     var extraData = {}, extraMissing = [];
     extraControls.forEach(function (c) {
       c.el.classList.remove("invalid");
-      var v = (c.el.value || "").trim();
+      if (condOff[c.f.id]) return;   // not asked, so neither required nor sent
+      var v = extraValue(c);
       if (c.f.required && !v) { c.el.classList.add("invalid"); extraMissing.push(c.el); }
       else if (v !== "") extraData[c.f.id] = v;
     });
@@ -1086,7 +1180,7 @@
     uploadPhoto()
       .then(function (photoPath) {
         // Submit via SECURITY DEFINER RPC: anon holds no direct table write grant (see 2026-08-09 lockdown).
-        return db.rpc("submit_job_application", { p_data: {
+        return db.rpc("submit_job_application", { p_data: nullOff({
           full_name: fullName,
           first_name_en: JO ? val("first_name_en") : null, second_name_en: JO ? val("second_name_en") : null,
           third_name_en: JO ? val("third_name_en") : null, last_name_en: JO ? val("last_name_en") : null,
@@ -1109,7 +1203,7 @@
           why_join: val("why_join") || null,
           photo_path: photoPath,
           extra: extraData
-        } });
+        }) });
       })
       .then(function (res) {
         if (res && res.error) throw res.error;
@@ -1119,6 +1213,7 @@
         clearDraft(draftK); clearDraftFiles(draftK); draftK = "";
         document.getElementById("card").style.display = "none";
         document.getElementById("form-intro").style.display = "none";
+        if (thanksText) { var sp = document.querySelector("#success p"); if (sp) sp.textContent = thanksText; }
         document.getElementById("success").style.display = "block";
         window.scrollTo({ top: 0, behavior: "smooth" });
       })
@@ -1145,19 +1240,52 @@
     if (f.label_ar) { var s = document.createElement("span"); s.className = "ar"; s.textContent = " / " + f.label_ar; lab.appendChild(s); }
     if (f.required) { var r = document.createElement("span"); r.className = "req"; r.textContent = " *"; lab.appendChild(r); }
     wrap.appendChild(lab);
-    var el;
-    if (f.type === "long_text") { el = document.createElement("textarea"); }
-    else if (f.type === "yesno" || f.type === "dropdown") {
+    var el, get = null;
+    function pickList(opts) {
       el = document.createElement("select");
       var o0 = document.createElement("option"); o0.value = ""; o0.textContent = "Select… / اختر"; el.appendChild(o0);
-      var opts = f.type === "yesno" ? [{ en: "Yes", ar: "نعم" }, { en: "No", ar: "لا" }] : (f.options || []);
-      opts.forEach(function (o) { var v = typeof o === "string" ? o : o.en; var ar = typeof o === "string" ? "" : (o.ar || ""); var op = document.createElement("option"); op.value = v; op.textContent = v + (ar ? " / " + ar : ""); el.appendChild(op); });
+      opts.forEach(function (o) { var v = typeof o === "string" ? o : String(o.en); var ar = typeof o === "string" ? "" : (o.ar || ""); var op = document.createElement("option"); op.value = v; op.textContent = v + (ar ? " / " + ar : ""); el.appendChild(op); });
+    }
+    if (f.type === "long_text") { el = document.createElement("textarea"); }
+    else if (f.type === "yesno") pickList([{ en: "Yes", ar: "نعم" }, { en: "No", ar: "لا" }]);
+    else if (f.type === "dropdown") pickList(Array.isArray(f.options) ? f.options : []);
+    else if (f.type === "country") pickList(COUNTRIES.map(function (c) { return c.name; }));
+    else if (f.type === "rating") {
+      // the number as text, the shape the custom forms store
+      var ro = (f.options && !Array.isArray(f.options)) ? f.options : {};
+      var rmin = typeof ro.min === "number" ? ro.min : 1, rmax = typeof ro.max === "number" ? ro.max : 5, nums = [];
+      for (var rn = rmin; rn <= rmax; rn++) nums.push(String(rn));
+      pickList(nums);
+    } else if (f.type === "multi_select") {
+      // Ticks, stored comma-joined like the custom forms. The answer lives in a hidden box
+      // with the question's id, so the draft keeps and restores it like any other answer.
+      var box = document.createElement("div"); box.className = "checks";
+      var hold = document.createElement("input"); hold.type = "hidden"; hold.id = "extra-" + f.id;
+      (Array.isArray(f.options) ? f.options : []).forEach(function (o) {
+        var v = typeof o === "string" ? o : String(o.en), ar = typeof o === "string" ? "" : (o.ar || "");
+        var l = document.createElement("label"), cb = document.createElement("input");
+        cb.type = "checkbox"; cb.value = v;
+        cb.addEventListener("change", function () {
+          hold.value = [].filter.call(box.querySelectorAll("input[type=checkbox]"), function (x) { return x.checked; })
+            .map(function (x) { return x.value; }).join(", ");
+          hold.dispatchEvent(new Event("input", { bubbles: true }));
+        });
+        l.appendChild(cb); l.appendChild(document.createTextNode(v + (ar ? " / " + ar : "")));
+        box.appendChild(l);
+      });
+      wrap.appendChild(box); wrap.appendChild(hold);
+      var x = { f: f, el: box, wrap: wrap, get: function () { return hold.value.trim(); },
+        sync: function () { var on = hold.value.split(/\s*,\s*/); [].forEach.call(box.querySelectorAll("input[type=checkbox]"), function (cb) { cb.checked = on.indexOf(cb.value) !== -1; }); } };
+      extraControls.push(x);
+      return wrap;
     } else {
       el = document.createElement("input");
-      el.type = f.type === "number" ? "number" : (f.type === "date" ? "date" : (f.type === "email" ? "email" : "text"));
+      el.type = f.type === "number" ? "number" : (f.type === "date" || f.type === "dob" || f.type === "since") ? "date"
+        : f.type === "time" ? "time" : f.type === "email" ? "email" : "text";
+      if (f.type === "dob" || f.type === "since") el.max = new Date().toISOString().slice(0, 10);   // can't be in the future
     }
     el.id = "extra-" + f.id; wrap.appendChild(el);
-    extraControls.push({ f: f, el: el });
+    extraControls.push({ f: f, el: el, wrap: wrap, get: get });
     return wrap;
   }
   db.rpc("get_extra_fields", { p_key: "job_applications" }).then(function (res) {
@@ -1170,6 +1298,7 @@
     var cursors = [];
     res.data.forEach(function (f) {
       var wrap = buildExtraField(f);
+      if (f.after_field) wrap.setAttribute("data-after", f.after_field);   // moves with its question when the order changes
       var anchor = f.after_field ? builtinWrap(f.after_field) : null;
       if (!anchor || !anchor.parentNode) { host.appendChild(wrap); return; }
       var c = cursors.filter(function (x) { return x.anchor === anchor; })[0];
@@ -1179,6 +1308,9 @@
     });
     // These questions did not exist on the page when the draft was first read back.
     loadDraft();
+    extraControls.forEach(function (x) { if (x.sync) x.sync(); });
+    layout();
+    applyConditions();
   }).catch(function () {});
 
   // Auto-grow: single-line text fields expand with their content instead of hiding it
