@@ -6231,6 +6231,15 @@
     document.getElementById("modal-body").addEventListener("change", _autosaveHandler);
   }
 
+  // Applications since the hiring cycle (2026-12) carry the name in four parts per language, the
+  // BlkHR shape; full_name is the English parts joined. Older rows have only full_name.
+  var JA_NAME_PARTS = [["first_name_en", "First name"], ["second_name_en", "Father's name"],
+    ["third_name_en", "Grandfather's name"], ["last_name_en", "Family name"],
+    ["first_name_ar", "الاسم الأول"], ["second_name_ar", "اسم الأب"],
+    ["third_name_ar", "اسم الجد"], ["last_name_ar", "اسم العائلة"]];
+  function jaHasParts(a) { return !!(a.first_name_en || a.first_name_ar); }
+  function jaNameAr(a) { return JA_NAME_PARTS.slice(4).map(function (p) { return a[p[0]]; }).filter(Boolean).join(" "); }
+
   function openDetail(a) {
     currentApp = a;
     var body = document.getElementById("modal-body");
@@ -6240,6 +6249,9 @@
         '<div class="m-name">' + esc(a.full_name) + "</div>" +
         '<div class="m-sub">Applied ' + fmtDate(a.created_at) + "</div>" +
         '<div class="m-grid">' +
+          (jaNameAr(a) ? fieldHtml("Name (Arabic)", jaNameAr(a)) : "") +
+          (a.email ? fieldHtml("Email", a.email) : "") +
+          (a.national_id ? fieldHtml("National ID", a.national_id) : "") +
           fieldHtml("Phone", a.phone) +
           fieldHtml("Age", ageText(a.date_of_birth) + (a.date_of_birth ? " · " + a.date_of_birth : "")) +
           hideableFieldHtml("job_applications", "How found", a.how_found, "how_found") +
@@ -6264,7 +6276,11 @@
     var isHidden = function (col) { return (builtinHidden.job_applications || []).indexOf(col) !== -1; };
     var er = function (label, inner, col, full) { return isHidden(col) ? "" : edRow(label, inner, full); };
     var grid =
-      edRow("Full name", edText("ed-full_name", a.full_name)) +
+      (jaHasParts(a)
+        ? JA_NAME_PARTS.map(function (p) { return edRow(p[1], edText("ed-" + p[0], a[p[0]])); }).join("")
+        : edRow("Full name", edText("ed-full_name", a.full_name))) +
+      edRow("Email", edText("ed-email", a.email)) +
+      edRow("National ID", edText("ed-national_id", a.national_id)) +
       edRow("Phone", edPhone("ed-phone", a.phone)) +
       edRow("Date of birth", edDate("ed-date_of_birth", a.date_of_birth)) +
       er("How found", edText("ed-how_found", a.how_found), "how_found") +
@@ -6299,8 +6315,14 @@
       how_found: gvo("ed-how_found", a.how_found), city: gvo("ed-city", a.city), is_lebanese: gvo("ed-is_lebanese", a.is_lebanese), living_area: gvo("ed-living_area", a.living_area),
       gender: gvo("ed-gender", a.gender), work_type: gvo("ed-work_type", a.work_type), currently_working: gvo("ed-currently_working", a.currently_working),
       education_level: gvo("ed-education_level", a.education_level), favorite_drink: gvo("ed-favorite_drink", a.favorite_drink), why_join: gvo("ed-why_join", a.why_join),
-      extra: collectExtra(builtinExtra.job_applications, a.extra)
+      extra: collectExtra(builtinExtra.job_applications, a.extra),
+      email: gv("ed-email").toLowerCase() || null,
+      national_id: gv("ed-national_id") || null
     };
+    if (jaHasParts(a)) {
+      JA_NAME_PARTS.forEach(function (p) { upd[p[0]] = gv("ed-" + p[0]) || null; });
+      upd.full_name = JA_NAME_PARTS.slice(0, 4).map(function (p) { return upd[p[0]]; }).filter(Boolean).join(" ");
+    }
     if (!upd.full_name) { setEdStatus("Name can't be empty", true); return; }
     return db.from("job_applications").update(upd).eq("id", a.id).then(function (res) {
       if (res.error) { setEdStatus("Not saved — try again", true); if (window.console) console.error(res.error); return; }

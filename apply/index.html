@@ -66,6 +66,8 @@
   }
   .field { margin-bottom: 16px; }
   .field:last-of-type { margin-bottom: 0; }
+  .name-parts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media (min-width: 640px) { .name-parts { grid-template-columns: repeat(4, 1fr); } }
   label { display: block; font-size: 0.82rem; color: var(--text); margin-bottom: 7px; font-weight: 600; }
   label .req { color: var(--silver); }
   label .ar { color: var(--muted); font-weight: 400; }
@@ -180,9 +182,40 @@
             <span class="ar" id="draft-note-ar" dir="rtl"></span>
             <button type="button" id="draft-clear">Start over · ابدأ من جديد</button>
           </div>
-          <div class="field">
+          <!-- Jordan (owner, 2026-12-02: "Jordan only for now"): four parts in each language, the
+               way BlkHR and the national ID write a name, plus email and national ID, so a hire is
+               never retyped. Other countries keep the one name box. full_name is what every reader
+               uses; for Jordan it is the English parts joined. -->
+          <div class="field" id="name-single">
             <label for="full_name">Full name <span class="ar">/ الاسم الكامل</span> <span class="req">*</span></label>
-            <input type="text" id="full_name" autocomplete="name" required>
+            <input type="text" id="full_name" autocomplete="name">
+          </div>
+          <div class="field jo-only">
+            <label for="first_name_en">Full name in English <span class="ar">/ الاسم الكامل بالإنجليزية</span> <span class="req">*</span></label>
+            <div class="name-parts">
+              <input type="text" id="first_name_en" placeholder="First name" autocomplete="given-name" required>
+              <input type="text" id="second_name_en" placeholder="Father's name" required>
+              <input type="text" id="third_name_en" placeholder="Grandfather's name" required>
+              <input type="text" id="last_name_en" placeholder="Family name" autocomplete="family-name" required>
+            </div>
+          </div>
+          <div class="field jo-only">
+            <label for="first_name_ar">Full name in Arabic <span class="ar">/ الاسم الكامل بالعربية</span> <span class="req">*</span></label>
+            <div class="name-parts" dir="rtl">
+              <input type="text" id="first_name_ar" placeholder="الاسم الأول" lang="ar" required>
+              <input type="text" id="second_name_ar" placeholder="اسم الأب" lang="ar" required>
+              <input type="text" id="third_name_ar" placeholder="اسم الجد" lang="ar" required>
+              <input type="text" id="last_name_ar" placeholder="اسم العائلة" lang="ar" required>
+            </div>
+          </div>
+          <div class="field jo-only">
+            <label for="email">Email <span class="ar">/ البريد الإلكتروني</span> <span class="req">*</span></label>
+            <input type="email" id="email" autocomplete="email" inputmode="email" required>
+          </div>
+          <div class="field jo-only">
+            <label for="national_id">National ID number <span class="ar">/ الرقم الوطني</span> <span class="req">*</span></label>
+            <input type="text" id="national_id" inputmode="numeric" autocomplete="off" maxlength="20" required>
+            <div class="hint">As written on your ID card (personal number if you are not Jordanian) · كما هو على الهوية (الرقم الشخصي لغير الأردنيين)</div>
           </div>
           <div class="field">
             <label for="dob">Date of birth <span class="ar">/ تاريخ الميلاد</span> <span class="req">*</span></label>
@@ -222,10 +255,6 @@
             <label for="city">City <span class="ar">/ المدينة</span> <span class="req">*</span></label>
             <select id="city">
               <option value="">Select… / اختر</option>
-              <option value="Amman">Amman / عمّان</option>
-              <option value="Zarqa">Zarqa / الزرقاء</option>
-              <option value="Aqaba">Aqaba / العقبة</option>
-              <option value="Irbid">Irbid / إربد</option>
             </select>
           </div>
           <div class="field" id="leb-field">
@@ -238,6 +267,7 @@
           </div>
           <div class="field">
             <label for="living_area">Living area <span class="ar">/ منطقة السكن</span> <span class="req">*</span></label>
+            <select id="area_pick" style="display:none; margin-bottom:8px;"></select>
             <input type="text" id="living_area" required>
           </div>
           <div class="field">
@@ -484,8 +514,70 @@
         if (!isLeb) { lebSel.value = ""; lebSel.classList.remove("invalid"); }
       }
     }
+    syncJordanOnly();
+    if (typeof syncArea === "function") syncArea();
+  }
+  function isJordanForm() { return selCountry.cc === "962"; }
+  function syncJordanOnly() {
+    var jo = isJordanForm();
+    [].forEach.call(document.querySelectorAll(".jo-only"), function (f) { f.style.display = jo ? "" : "none"; });
+    var single = document.getElementById("name-single");
+    if (single) single.style.display = jo ? "none" : "";
   }
   phoneLocal.addEventListener("input", function () { phoneLocal.value = phoneLocal.value.replace(/\D/g, ""); });
+
+  // Jordan: city (governorate) -> area. Values are English, as BlkHR and Odoo store them; the
+  // label adds the Arabic. Areas are what past applicants typed most, cleaned (2026-12-01).
+  // shortcut: the list lives in the page and is Jordan-only (owner), move it to a table when other countries or HR edits are wanted.
+  var JO_AREAS = {
+    "Amman|عمّان": ["7th Circle|الدوار السابع", "Abdali|العبدلي", "Abdoun|عبدون", "Abu Alanda|أبو علندا", "Abu Nsair|أبو نصير",
+      "Airport Road|طريق المطار", "Al Bayader|البيادر", "Al Bunayyat|البنيات", "Al Gardens|الجاردنز", "Al Hashmi Al Shamali|الهاشمي الشمالي",
+      "Al Jandaweel|الجندويل", "Al Juwaideh|الجويدة", "Al Kursi|الكرسي", "Al Manara|المنارة", "Al Muqabalein|المقابلين",
+      "Al Nakheel Suburb|ضاحية النخيل", "Al Quwaismeh|القويسمة", "Al Rabiyeh|الرابية", "Al Rawabi|الروابي", "Al Swaifyeh|الصويفية",
+      "Al Thiraa Al Gharbi|الذراع الغربي", "Al Yadoudeh|اليادودة", "Al Yasmeen|الياسمين", "Arjan|عرجان", "Ashrafiyeh|الأشرفية",
+      "Dabouq|دابوق", "Dahiyat Al Amir Hasan|ضاحية الأمير حسن", "Dahiyat Al Aqsa|ضاحية الأقصى", "Dahiyat Al Haj Hasan|ضاحية الحاج حسن",
+      "Dahiyat Al Istiqlal|ضاحية الاستقلال", "Dahiyat Al Rasheed|ضاحية الرشيد", "Deir Ghbar|دير غبار", "Downtown|وسط البلد",
+      "Hai Nazzal|حي نزال", "Hurriyeh Street|شارع الحرية", "Istiqlal Street|شارع الاستقلال", "Jabal Al Akhdar|جبل الأخضر",
+      "Jabal Al Hussein|جبل الحسين", "Jabal Al Nasr|جبل النصر", "Jabal Al Nuzha|جبل النزهة", "Jabal Al Taj|جبل التاج",
+      "Jabal Al Weibdeh|جبل اللويبدة", "Jabal Al Zohour|جبل الزهور", "Jabal Amman|جبل عمان", "Jawa|جاوا", "Jubeiha|الجبيهة",
+      "Khalda|خلدا", "Khuraibet Al Souq|خريبة السوق", "Marj Al Hamam|مرج الحمام", "Marka Al Janoubiyeh|ماركا الجنوبية",
+      "Marka Al Shamaliyeh|ماركا الشمالية", "Naour|ناعور", "Sahab|سحاب", "Shafa Badran|شفا بدران", "Shmeisani|الشميساني",
+      "Sports City|المدينة الرياضية", "Sweileh|صويلح", "Tabarbour|طبربور", "Tlaa Al Ali|تلاع العلي", "Um Al Summaq|أم السماق",
+      "Um Uthaina|أم أذينة", "University Street|شارع الجامعة", "Wadi Al Seer|وادي السير"],
+    "Zarqa|الزرقاء": ["Zarqa City|الزرقاء", "New Zarqa|الزرقاء الجديدة", "Jabal Tareq|جبل طارق", "Russeifa|الرصيفة",
+      "Madinat Al Sharq|مدينة الشرق", "Karama Street|شارع الكرامة", "Al Hashemiyeh|الهاشمية", "Awajan|عوجان", "Al Dhleil|الضليل"],
+    "Irbid|إربد": ["Irbid City|إربد", "Al Husn|الحصن", "Al Hai Al Sharqi|الحي الشرقي", "Al Hai Al Janoubi|الحي الجنوبي", "Aydoun|ايدون",
+      "University Street|شارع الجامعة", "Ramtha|الرمثا", "Al Sarieh|الصريح"],
+    "Balqa|البلقاء": ["Salt|السلط", "Fuhais|الفحيص", "Mahis|ماحص", "Ain Al Basha|عين الباشا", "Safut|صافوط", "Al Baqaa|البقعة", "Deir Alla|دير علا"],
+    "Madaba|مادبا": ["Madaba City|مادبا"], "Aqaba|العقبة": ["Aqaba City|العقبة"], "Mafraq|المفرق": ["Mafraq City|المفرق"],
+    "Jerash|جرش": ["Jerash City|جرش"], "Ajloun|عجلون": ["Ajloun City|عجلون"], "Karak|الكرك": ["Karak City|الكرك"],
+    "Tafilah|الطفيلة": ["Tafilah City|الطفيلة"], "Maan|معان": ["Maan City|معان"]
+  };
+  var AREA_OTHER = "__other";
+  function optHtml(pair) { var p = pair.split("|"); return '<option value="' + p[0] + '">' + p[0] + " / " + p[1] + "</option>"; }
+  (function () {
+    var c = document.getElementById("city");
+    if (c) c.insertAdjacentHTML("beforeend", Object.keys(JO_AREAS).map(optHtml).join(""));
+  })();
+  // A Jordanian picks the area from the city's list ("Other" types it); everyone else types it.
+  function syncArea() {
+    var pick = document.getElementById("area_pick"), text = document.getElementById("living_area");
+    if (!pick || !text) return;
+    var city = document.getElementById("city").value, key = null;
+    Object.keys(JO_AREAS).forEach(function (k) { if (k.split("|")[0] === city) key = k; });
+    var useList = selCountry.cc === "962" && !hiddenCols.city && !hiddenCols.living_area && !!key;
+    var keep = pick.value;
+    pick.innerHTML = useList ? '<option value="">Select… / اختر</option>' + JO_AREAS[key].map(optHtml).join("") +
+      '<option value="' + AREA_OTHER + '">Other (type it) / أخرى</option>' : "";
+    pick.value = useList ? keep : "";
+    if (pick.value !== keep) pick.value = "";
+    pick.style.display = useList ? "" : "none";
+    var typing = !useList || pick.value === AREA_OTHER;
+    text.style.display = typing ? "" : "none";
+    if (useList && !typing) text.value = pick.value;
+    if (useList && typing && JO_AREAS[key].some(function (a) { return a.split("|")[0] === text.value; })) text.value = "";
+  }
+  ["city", "area_pick"].forEach(function (id) { var el = document.getElementById(id); if (el) el.addEventListener("change", syncArea); });
 
   // The Country question is the only input; the prefix is read-only output of it.
   var countrySel = document.getElementById("country");
@@ -503,6 +595,13 @@
   });
 
   function val(id) { return document.getElementById(id).value.trim(); }
+  var NAME_EN = ["first_name_en", "second_name_en", "third_name_en", "last_name_en"];
+  var NAME_AR = ["first_name_ar", "second_name_ar", "third_name_ar", "last_name_ar"];
+  var AR_RE = /[\u0600-\u06FF]/;
+  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  // English boxes must hold no Arabic and Arabic boxes some Arabic: catches the two rows swapped.
+  function nameScriptOk(id) { var v = val(id); return !v || (NAME_AR.indexOf(id) !== -1 ? AR_RE.test(v) : !AR_RE.test(v)); }
+  function joinedName(ids) { return ids.map(val).filter(Boolean).join(" "); }
   function sanitize(name) { return name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-80); }
   function markInvalid(id, bad) { var el = document.getElementById(id); if (el) el.classList.toggle("invalid", !!bad); }
 
@@ -790,8 +889,17 @@
   // (pf_name, pf_phone as +<code><digits>) so they do not start over. Only fills what the
   // draft leaves empty, and the country follows the dial code the phone arrived with.
   function carriedAnswers() {
-    var out = {}, nm = getParam("pf_name"), ph = getParam("pf_phone");
-    if (nm) out.full_name = nm;
+    var out = {}, nm = getParam("pf_name"), ph = getParam("pf_phone"), em = getParam("pf_email");
+    if (em && EMAIL_RE.test(em)) out.email = em;
+    if (nm) {
+      out.full_name = nm;  // the one box, for a country other than Jordan
+      // One name box upstream, four here: first, father, grandfather(s), family, in its own language.
+      var w = nm.trim().split(/\s+/), lang = AR_RE.test(nm) ? "_ar" : "_en";
+      out["first_name" + lang] = w[0];
+      if (w.length > 1) out["last_name" + lang] = w[w.length - 1];
+      if (w.length > 2) out["second_name" + lang] = w[1];
+      if (w.length > 3) out["third_name" + lang] = w.slice(2, -1).join(" ");
+    }
     var m = /^\+(\d+)$/.exec(ph);
     if (m) {
       for (var i = 0; i < COUNTRIES.length; i++) {
@@ -820,6 +928,7 @@
     // first and their answers are put back after it.
     syncCountry();
     restoreFormAnswers(formEl, answers);
+    syncArea();
     [].slice.call(formEl.querySelectorAll("textarea")).forEach(function (t) { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; });
     showDraftNote(!!restoredPhoto);
   }
@@ -852,9 +961,11 @@
     msg.textContent = "";
 
     // Validate: outline every empty required field in red and block submit.
-    var REQUIRED = ["full_name", "dob", "how_found", "living_area", "gender",
-                    "work_type", "currently_working", "education_level", "favorite_drink"]
+    var JO = isJordanForm();
+    var REQUIRED = (JO ? NAME_EN.concat(NAME_AR, ["email"]) : ["full_name"]).concat(["dob", "how_found", "living_area", "gender",
+                    "work_type", "currently_working", "education_level", "favorite_drink"])
                     .filter(function (id) { return !hiddenCols[id]; });
+    NAME_EN.concat(NAME_AR, ["email", "full_name"]).forEach(function (id) { markInvalid(id, false); });
     REQUIRED.forEach(function (id) { markInvalid(id, false); });
     markInvalid("phone_local", false);
     markInvalid("city", false);
@@ -862,6 +973,15 @@
 
     var missing = [];
     REQUIRED.forEach(function (id) { if (!val(id)) { markInvalid(id, true); missing.push(id); } });
+    markInvalid("national_id", false);
+    if (JO) {
+      NAME_EN.concat(NAME_AR).forEach(function (id) { if (!nameScriptOk(id)) { markInvalid(id, true); missing.push(id); } });
+      if (val("email") && !EMAIL_RE.test(val("email"))) { markInvalid("email", true); missing.push("email"); }
+      if (!/^[A-Za-z0-9]{5,20}$/.test(val("national_id"))) { markInvalid("national_id", true); missing.push("national_id"); }
+    }
+    markInvalid("area_pick", false);
+    var pickEl = document.getElementById("area_pick");
+    if (pickEl.style.display !== "none" && !pickEl.value) { markInvalid("area_pick", true); missing.push("area_pick"); }
 
     // City is required only when the country is Jordan (the list is Jordan-only)
     if (!hiddenCols.city && selCountry.cc === "962" && !val("city")) { markInvalid("city", true); missing.push("city"); }
@@ -911,7 +1031,7 @@
       return;
     }
 
-    var fullName = val("full_name");
+    var fullName = JO ? joinedName(NAME_EN) : val("full_name");
     var phone = "+" + selCountry.cc + local;
 
     var file = chosenPhoto();
@@ -930,6 +1050,12 @@
         // Submit via SECURITY DEFINER RPC: anon holds no direct table write grant (see 2026-08-09 lockdown).
         return db.rpc("submit_job_application", { p_data: {
           full_name: fullName,
+          first_name_en: JO ? val("first_name_en") : null, second_name_en: JO ? val("second_name_en") : null,
+          third_name_en: JO ? val("third_name_en") : null, last_name_en: JO ? val("last_name_en") : null,
+          first_name_ar: JO ? val("first_name_ar") : null, second_name_ar: JO ? val("second_name_ar") : null,
+          third_name_ar: JO ? val("third_name_ar") : null, last_name_ar: JO ? val("last_name_ar") : null,
+          email: JO ? val("email").toLowerCase() : null,
+          national_id: JO ? val("national_id") : null,
           phone: phone,
           country: selCountry.name,
           date_of_birth: val("dob") || null,
