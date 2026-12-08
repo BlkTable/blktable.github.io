@@ -63,15 +63,17 @@ new vm.Script('(function(){' +
   grabObj(SRC, 'BUILTIN_DEFAULT_NAME', 'index.html') +
   '\n  var builtinHidden = { job_applications: [], casting: [] };' +
   '\n  var builtinExtra = { job_applications: [], casting: [] };' +
+  '\n  var builtinConfig = { job_applications: {}, casting: {} };' +
   grabFn(SRC, 'builtinPreviewFields', 'index.html') +
   '\n this.API={BUILTIN_SCHEMA,BUILTIN_PUBLIC_TITLE,BUILTIN_DEFAULT_NAME,builtinPreviewFields,' +
-  'setHidden:function(k,v){builtinHidden[k]=v;},setExtra:function(k,v){builtinExtra[k]=v;}};' +
+  'setHidden:function(k,v){builtinHidden[k]=v;},setExtra:function(k,v){builtinExtra[k]=v;},' +
+  'setQuestions:function(k,v){builtinConfig[k]={questions:v};}};' +
   '}).call(this)').runInContext(ctx);
 const API = ctx.API;
 
 let n = 0;
 const t = (name, fn) => { try { fn(); n++; } catch (e) { console.log('FAIL: ' + name + ' -> ' + e.message); process.exitCode = 1; } };
-const reset = () => { API.setHidden('job_applications', []); API.setExtra('job_applications', []); };
+const reset = () => { API.setHidden('job_applications', []); API.setExtra('job_applications', []); API.setQuestions('job_applications', {}); };
 
 // ---- the schema must describe the page it claims to describe ----
 // Every col the dashboard offers has to be resolvable by the public page, or the "show
@@ -299,6 +301,33 @@ t('nothing writes an unreachable key into a built-in form config', () => {
       'reads it back — a control that writes a key nobody reads looks like it worked and ' +
       'does nothing. Public keys are read as res.data.' + k + ' in apply/ and cast/; a ' +
       'dashboard-only key is read off builtinConfig, never off the admin-only app_tables row');
+  });
+});
+// ---- built-in questions can be reworded, re-answered and made optional (2026-12-08) ----
+t('saved wording, answers and required reach the preview; nothing saved = as shipped', () => {
+  reset();
+  const plain = API.builtinPreviewFields('job_applications').filter(f => f.id === 'b-how_found')[0];
+  assert.strictEqual(plain.label, 'How did you find about the work opportunity?');
+  assert.strictEqual(plain.options.map(o => o.en).join('|'), 'Online|Employee at BLK|LinkedIn|Other');
+  API.setQuestions('job_applications', { how_found: { en: 'Where did you hear about us?', ar: 'من وين سمعت عنا؟',
+    choices: [{ v: 'Instagram', ar: 'انستغرام' }, { v: 'Friend', ar: '' }], required: false } });
+  const f = API.builtinPreviewFields('job_applications').filter(f => f.id === 'b-how_found')[0];
+  assert.strictEqual(f.label, 'Where did you hear about us?');
+  assert.strictEqual(f.label_ar, 'من وين سمعت عنا؟');
+  assert.strictEqual(f.options.map(o => o.en).join('|'), 'Instagram|Friend');
+  assert.strictEqual(f.required, false);
+  reset();
+});
+t('answers the hiring link reads by value stay locked', () => {
+  // gender, city and country go to the cashier as values; changing them would break the link
+  const editable = API.BUILTIN_SCHEMA.job_applications.filter(d => d.answers).map(d => d.col).sort();
+  assert.strictEqual(JSON.stringify(editable), JSON.stringify(['education_level', 'how_found', 'work_type']));
+});
+t('both public pages apply saved questions and honour required from them', () => {
+  [['apply/index.html', APPLY], ['cast/index.html', CAST]].forEach(function (p) {
+    assert.ok(/applyQuestions\(res\.data\.questions\)/.test(p[1]), p[0] + ' does not apply config.questions');
+    assert.ok(/isRequired\(/.test(p[1].slice(p[1].indexOf('addEventListener("submit"'))), p[0] + ' validation ignores the saved required');
+    assert.ok(!/innerHTML[^;\n]*\b(o\.en|o\.ar|c\.v|c\.ar)/.test(p[1]), p[0] + ' puts typed text in with innerHTML');
   });
 });
 t('a task table keeps its Form tab, because its fields still need editing', () => {

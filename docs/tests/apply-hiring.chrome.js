@@ -22,6 +22,9 @@ if (!chrome) {
 const STUB = `<script>
 (function () {
   window.__calls = [];
+  // a draft whose answer only exists on the saved list, restored before the config arrives
+  localStorage.setItem('blk_draft_job_applications', JSON.stringify({ v: 1, at: Date.now(), a: { how_found: 'Friend' } }));
+  window.onerror = function (m, u, l) { fetch('/result', { method: 'POST', body: JSON.stringify(['FAIL page error: ' + m + ' line ' + l]) }); };
   function chain(data) {
     var res = { data: data, error: null }, c = {};
     ['select', 'eq', 'order', 'single', 'limit', 'in', 'is'].forEach(function (m) { c[m] = function () { return c; }; });
@@ -31,7 +34,14 @@ const STUB = `<script>
   window.supabase = { createClient: function () {
     return {
       from: function () { return chain([]); },
-      rpc: function (name, args) { window.__calls.push({ name: name, args: args }); return Promise.resolve({ data: null, error: null }); }
+      rpc: function (name, args) {
+        window.__calls.push({ name: name, args: args });
+        // what an admin saved in the form editor: How found reworded with new answers, Education optional
+        if (name === 'get_form_config') return Promise.resolve({ data: { questions: {
+          how_found: { en: 'Where did you hear about us?', ar: 'من وين سمعت عنا؟', choices: [{ v: 'Instagram', ar: 'انستغرام' }, { v: 'Friend', ar: '' }] },
+          education_level: { required: false } } }, error: null });
+        return Promise.resolve({ data: null, error: null });
+      }
     };
   } };
   var realFetch = window.fetch;
@@ -43,7 +53,7 @@ const STUB = `<script>
 </script>`;
 
 const DRIVER = `<script>
-window.addEventListener('load', function () { setTimeout(run, 300); });
+window.addEventListener('load', function () { setTimeout(function () { try { run(); } catch (e) { fetch('/result', { method: 'POST', body: JSON.stringify(['FAIL driver threw: ' + e.message]) }); } }, 300); });
 function run() {
   var out = [];
   function say(name, cond, extra) { out.push((cond ? 'ok   ' : 'FAIL ') + name + (cond || extra == null ? '' : ' -> ' + extra)); }
@@ -51,6 +61,13 @@ function run() {
   function set(id, v) { var el = $(id); el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }
   function submit() { $('submit-btn').click(); }
   function last() { var c = window.__calls.filter(function (x) { return x.name === 'submit_job_application'; }); return c[c.length - 1]; }
+
+  var hl = $('how_found').closest('.field').querySelector('label');
+  say('saved wording replaces the question', hl.textContent.trim().indexOf('Where did you hear about us? / من وين سمعت عنا؟') === 0, hl.textContent);
+  say('saved answers replace the dropdown', [].map.call($('how_found').options, function (o) { return o.value; }).join('|') === '|Instagram|Friend',
+      [].map.call($('how_found').options, function (o) { return o.value; }).join('|'));
+  say('a draft answer from the saved list survives the reload', $('how_found').value === 'Friend', $('how_found').value);
+  say('optional question loses its star', $('education_level').closest('.field').querySelector('.req').style.display === 'none');
 
   // Jordan: the city list is the 12 governorates, the area list follows the city
   set('country', 'Jordan');
@@ -70,7 +87,7 @@ function run() {
    'email', 'omar@example', 'national_id', '9991234567', 'dob', '2000-01-02', 'phone_local', '791234567',
    'how_found', $('how_found').options[1].value, 'gender', $('gender').options[1].value,
    'work_type', $('work_type').options[1].value, 'currently_working', $('currently_working').options[1].value,
-   'education_level', $('education_level').options[1].value, 'favorite_drink', 'Latte'
+   'education_level', '', 'favorite_drink', 'Latte'
   ].forEach(function (v, i, a) { if (i % 2 === 0) set(v, a[i + 1]); });
   var dt = new DataTransfer(); dt.items.add(new File(['x'], 'face.jpg', { type: 'image/jpeg' }));
   $('photo').files = dt.files; $('photo').dispatchEvent(new Event('change', { bubbles: true }));
@@ -96,6 +113,8 @@ function run() {
           say('national ID sent', d.national_id === '9991234567', d.national_id);
           say('city and area sent', d.city === 'Amman' && d.living_area === 'Khalda', d.city + '/' + d.living_area);
           say('photo path sent', d.photo_path === 'abc_face.jpg', d.photo_path);
+          say('a new answer is what gets stored', d.how_found === 'Instagram', d.how_found);
+          say('an optional question left empty does not block submit', d.education_level === null, d.education_level);
         }
         // Outside Jordan (owner: Jordan only for now) the one name box comes back and nothing new is asked
         $('card').style.display = '';  // the success panel hid the form; bring it back for a second applicant

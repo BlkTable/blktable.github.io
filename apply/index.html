@@ -375,7 +375,8 @@
   // question is in here, not just the removable ones: the dashboard offers all of them as
   // "show after", and an anchor this page cannot resolve silently drops the question to the
   // bottom of the form instead of where it was placed.
-  var ANCHOR_IDS = { full_name: "full_name", date_of_birth: "dob", country: "country", phone: "phone_local", photo: "photo" };
+  var ANCHOR_IDS = { full_name: "full_name", date_of_birth: "dob", country: "country", phone: "phone_local", photo: "photo",
+    name_en: "first_name_en", name_ar: "first_name_ar", email: "email", national_id: "national_id" };
   // The .field wrapper of a built-in question — used both to hide it and to place extra questions after it
   function builtinWrap(col) {
     if (col === "city") return document.getElementById("city-field");
@@ -420,11 +421,47 @@
     if (span) span.textContent = "· " + (ar || dflt.ar);
     document.title = (en || dflt.en) + " — " + (ar || dflt.ar) + " | BLK";
   }
+  // Wording, answers and required-ness an admin set in the dashboard form editor:
+  // config.questions = { col: { en, ar, choices: [{v, ar}], required } }. Typed by a person
+  // and read from the database, so it goes in with textContent only. Nothing saved = the
+  // page exactly as served.
+  var qCfg = {};
+  function isRequired(col, dflt) { var o = qCfg[col]; return o && typeof o.required === "boolean" ? o.required : dflt; }
+  function applyQuestions(q) {
+    qCfg = (q && typeof q === "object") ? q : {};
+    Object.keys(qCfg).forEach(function (col) {
+      var o = qCfg[col] || {}, wrap = builtinWrap(col);
+      var lab = wrap && wrap.querySelector("label"); if (!lab) return;
+      var en = (o.en || "").trim(), ar = (o.ar || "").trim();
+      if (en && lab.firstChild && lab.firstChild.nodeType === 3) lab.firstChild.nodeValue = en + " ";
+      var sa = lab.querySelector(".ar"); if (ar && sa) sa.textContent = "/ " + ar;
+      var el = document.getElementById(HIDE_MAP[col] || ANCHOR_IDS[col] || col);
+      if (typeof o.required === "boolean") {
+        var sr = lab.querySelector(".req");
+        if (!sr) { sr = document.createElement("span"); sr.className = "req"; sr.textContent = "*"; lab.appendChild(document.createTextNode(" ")); lab.appendChild(sr); }
+        sr.style.display = o.required ? "" : "none";
+        if (el && el.placeholder === "Optional" && o.required) el.placeholder = "";
+      }
+      if (el && el.tagName === "SELECT" && Array.isArray(o.choices) && o.choices.length) {
+        var keep = el.value;
+        while (el.options.length > 1) el.remove(1);   // the first is "Select… / اختر"
+        o.choices.forEach(function (c) {
+          var v = String((c && c.v) || "").trim(); if (!v) return;
+          var a = String((c && c.ar) || "").trim();
+          el.appendChild(new Option(a ? v + " / " + a : v, v));
+        });
+        // The draft is restored at load, before this config arrives, so an answer from the
+        // saved list (not on the shipped one) is put back from the draft here.
+        el.value = keep || (readDraft(draftK, Date.now()) || {})[el.id] || "";
+      }
+    });
+  }
   db.rpc("get_form_config", { p_key: "job_applications" }).then(function (res) {
     if (res && !res.error && res.data) {
       if (res.data.hidden) { res.data.hidden.forEach(function (c) { hiddenCols[c] = true; }); applyHidden(); }
       renderIntro(res.data.intro);
       applyHeading(res.data.title);
+      applyQuestions(res.data.questions);
     }
   }).catch(function () {});
 
@@ -964,7 +1001,8 @@
     var JO = isJordanForm();
     var REQUIRED = (JO ? NAME_EN.concat(NAME_AR, ["email"]) : ["full_name"]).concat(["dob", "how_found", "living_area", "gender",
                     "work_type", "currently_working", "education_level", "favorite_drink"])
-                    .filter(function (id) { return !hiddenCols[id]; });
+                    .filter(function (id) { return !hiddenCols[id] && isRequired(id, true); });
+    if (!hiddenCols.why_join && isRequired("why_join", false)) REQUIRED.push("why_join");
     NAME_EN.concat(NAME_AR, ["email", "full_name"]).forEach(function (id) { markInvalid(id, false); });
     REQUIRED.forEach(function (id) { markInvalid(id, false); });
     markInvalid("phone_local", false);
@@ -981,7 +1019,7 @@
     }
     markInvalid("area_pick", false);
     var pickEl = document.getElementById("area_pick");
-    if (pickEl.style.display !== "none" && !pickEl.value) { markInvalid("area_pick", true); missing.push("area_pick"); }
+    if (pickEl.style.display !== "none" && !pickEl.value && !hiddenCols.living_area && isRequired("living_area", true)) { markInvalid("area_pick", true); missing.push("area_pick"); }
 
     // City is required only when the country is Jordan (the list is Jordan-only)
     if (!hiddenCols.city && selCountry.cc === "962" && !val("city")) { markInvalid("city", true); missing.push("city"); }

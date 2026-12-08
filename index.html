@@ -284,7 +284,9 @@
     background: var(--field-bg); color: var(--text); font-size: var(--fs-5); outline: none; width: 100%;
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
   }
-  input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(45,127,249,0.25); }
+  input:focus, .bl-edit textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(45,127,249,0.25); }
+  .bl-edit textarea { padding: 13px 15px; border-radius: 10px; border: 1px solid var(--field-border); background: var(--field-bg);
+    color: var(--text); font: inherit; font-size: var(--fs-4); outline: none; width: 100%; resize: vertical; line-height: 1.5; }
   /* The one vivid blue on the screen: whatever the primary action is. */
   button.primary {
     padding: 13px 16px; border-radius: 8px; border: none;
@@ -1795,6 +1797,10 @@
   .bl-lock { color: var(--muted); font-size: var(--fs-2); white-space: nowrap; }
   .bl-toggle { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: var(--fs-3); cursor: pointer; white-space: nowrap; }
   .bl-toggle input { width: auto; height: auto; }
+  .bl-edit { padding: 0 0 8px; }
+  .bl-edit summary { color: var(--muted); font-size: var(--fs-2); cursor: pointer; }
+  .bl-edit[open] { display: grid; gap: 6px; }
+  .bl-edit[open] summary { margin-bottom: 2px; }
   .u-inp { width: 100%; height: 44px; padding: 0 12px; margin-bottom: 10px; border-radius: 10px; border: 1px solid var(--field-border); background: var(--field-bg); color: var(--text); font-size: var(--fs-4); outline: none; }
   .u-inp:focus { border-color: var(--silver); }
   .u-chk { display: flex; align-items: center; gap: 8px; color: var(--text); font-size: var(--fs-4); cursor: pointer; flex: 1; min-width: 0; }
@@ -14380,13 +14386,26 @@
   // app_fields.after_field, so a col may be reworded but never renamed.
   var BUILTIN_SCHEMA = {
     job_applications: [
-      { col: "full_name", label: "Full name", ar: "الاسم الكامل", type: "short_text", core: true },
+      { col: "full_name", label: "Full name", ar: "الاسم الكامل", type: "short_text", core: true,
+        only: "asked for non-Jordanian numbers" },
+      { col: "name_en", label: "Full name in English", ar: "الاسم الكامل بالإنجليزية", type: "short_text", core: true,
+        only: "asked for Jordanian numbers" },
+      { col: "name_ar", label: "Full name in Arabic", ar: "الاسم الكامل بالعربية", type: "short_text", core: true,
+        only: "asked for Jordanian numbers" },
+      { col: "email", label: "Email", ar: "البريد الإلكتروني", type: "email", core: true,
+        only: "asked for Jordanian numbers" },
+      { col: "national_id", label: "National ID number", ar: "الرقم الوطني", type: "short_text", core: true,
+        only: "asked for Jordanian numbers" },
       { col: "date_of_birth", label: "Date of birth", ar: "تاريخ الميلاد", type: "dob", core: true },
       { col: "country", label: "Country", ar: "الدولة", type: "dropdown", core: true,
         choices: ["Jordan", "Lebanon", "Syria", "Iraq"] },
       { col: "phone", label: "Phone number", ar: "رقم التلفون", type: "phone", core: true },
+      // `answers: true` = the dropdown's answers can be changed in the editor. Only questions
+      // nothing downstream reads by value: gender, city and country feed the hiring link to
+      // the cashier, so their answers stay as they are (their wording can still change).
       { col: "how_found", label: "How did you find about the work opportunity?", ar: "كيف عرفتوا عن فرصة العمل؟",
-        type: "dropdown", choices: ["Online", "Employee at BLK", "LinkedIn", "Other"] },
+        type: "dropdown", answers: true, choices: ["Online", "Employee at BLK", "LinkedIn", "Other"],
+        choicesAr: ["اونلاين", "موظف في بلاك", "", "اخرى"] },
       { col: "city", label: "City", ar: "المدينة", type: "dropdown", choices: ["Amman", "Zarqa", "Aqaba", "Irbid"],
         only: "asked for Jordanian numbers" },
       { col: "is_lebanese", label: "Are you Lebanese?", ar: "هل أنت لبناني؟", type: "yesno",
@@ -14394,10 +14413,10 @@
       { col: "living_area", label: "Living area", ar: "منطقة السكن", type: "short_text" },
       { col: "gender", label: "Gender", ar: "الجنس", type: "dropdown", choices: ["Female", "Male"] },
       { col: "work_type", label: "Looking for Full/Part time?", ar: "بدور على دوام كامل/ جزئي؟",
-        type: "dropdown", choices: ["Full-time", "Part-time"] },
+        type: "dropdown", answers: true, choices: ["Full-time", "Part-time"], choicesAr: ["دوام كامل", "دوام جزئي"] },
       { col: "currently_working", label: "Are you currently working?", ar: "هل انت حاليا عم تشتغل؟", type: "yesno" },
-      { col: "education_level", label: "Education level", ar: "المستوى التعليمي", type: "dropdown",
-        choices: ["Highschool", "Diploma", "University", "Masters"] },
+      { col: "education_level", label: "Education level", ar: "المستوى التعليمي", type: "dropdown", answers: true,
+        choices: ["Highschool", "Diploma", "University", "Masters"], choicesAr: ["توجيهي", "ديبلوم", "جامعة", "ماجستير"] },
       { col: "favorite_drink", label: "Favorite drink at QahwaBLK", ar: "شرابك المفضل من عندنا", type: "short_text" },
       { col: "why_join", label: "Why do you want to join?", ar: "ليش حاب تشتغل معنا؟", type: "long_text", optional: true },
       { col: "photo", label: "Photo of yourself", ar: "صورة الك", type: "photo", core: true }
@@ -14429,16 +14448,62 @@
     return { en: (t && (t.en || "").trim()) || dflt.en,
              ar: (t && (t.ar || "").trim()) || dflt.ar };
   }
-  function builtinFieldsHtml(formKey, hidden) {
+  // A built-in question's answers as editor lines, "English / Arabic" one per line: the
+  // saved ones if an admin changed them, else what the page ships with.
+  function builtinChoiceLines(d, o) {
+    var list = (o && Array.isArray(o.choices) && o.choices.length) ? o.choices
+      : (d.choices || []).map(function (v, i) { return { v: v, ar: (d.choicesAr || [])[i] || "" }; });
+    return list.map(function (c) { return c.ar ? c.v + " / " + c.ar : c.v; }).join("\n");
+  }
+  // Can this built-in question be made optional/required? Core ones feed the hiring cycle
+  // and the record itself; the country-only ones are required whenever they are asked.
+  function builtinReqEditable(d) { return !d.core && !d.only && d.type !== "photo"; }
+  function builtinFieldsHtml(formKey, hidden, questions) {
     var defs = BUILTIN_SCHEMA[formKey] || [];
+    var qs = questions || {};
     var rows = defs.map(function (d) {
-      var nm = '<span class="bl-name">' + esc(d.label) +
+      var o = qs[d.col] || {};
+      var shown = (o.en || "").trim() || d.label;
+      var nm = '<span class="bl-name">' + esc(shown) +
         (d.only ? ' <span style="color:var(--muted);font-weight:400;">— ' + esc(d.only) + "</span>" : "") + "</span>";
-      if (d.core) return '<div class="bl-row">' + nm + '<span class="bl-lock">🔒 required</span></div>';
-      var checked = hidden.indexOf(d.col) === -1 ? "checked" : "";
-      return '<div class="bl-row">' + nm + '<label class="bl-toggle"><input type="checkbox" class="bl-cb" data-col="' + d.col + '" ' + checked + '> on form</label></div>';
+      var right = d.core ? '<span class="bl-lock">🔒 required</span>'
+        : '<label class="bl-toggle"><input type="checkbox" class="bl-cb" data-col="' + d.col + '" ' + (hidden.indexOf(d.col) === -1 ? "checked" : "") + "> on form</label>";
+      var req = typeof o.required === "boolean" ? o.required : !d.optional;
+      var edit = '<details class="bl-edit" data-col="' + d.col + '"><summary>Edit wording' + (d.answers ? " &amp; answers" : "") + "</summary>" +
+        '<input class="bl-en" placeholder="' + esc(d.label) + '" value="' + esc(o.en || "") + '">' +
+        '<input class="bl-ar" dir="rtl" placeholder="' + esc(d.ar || "") + '" value="' + esc(o.ar || "") + '">' +
+        (d.answers ? '<textarea class="bl-choices" rows="4" placeholder="One answer per line: English / عربي">' + esc(builtinChoiceLines(d, o)) + "</textarea>" : "") +
+        (builtinReqEditable(d) ? '<label class="bl-toggle"><input type="checkbox" class="bl-req"' + (req ? " checked" : "") + "> required</label>" : "") +
+        "</details>";
+      return '<div class="bl-row">' + nm + right + "</div>" + edit;
     }).join("");
-    return '<div class="bld-fixed"><div class="bld-fixed-h">Built-in questions — untick one to remove it from the form (existing answers are kept):</div>' + rows + "</div>";
+    return '<div class="bld-fixed"><div class="bld-fixed-h">Built-in questions — untick one to remove it from the form (existing answers are kept). “Edit” changes its wording, answers or whether it is required; a box left empty keeps the original:</div>' + rows + "</div>";
+  }
+  // config.questions = { col: { en, ar, choices: [{v, ar}], required } }, only what differs
+  // from the page's own wording, so an untouched question stays exactly as shipped. Choice
+  // values are what get stored on the record, so a changed answer does not rewrite old ones.
+  function serializeBuiltinQuestions() {
+    var defs = BUILTIN_SCHEMA[builtinEditKey] || [], out = {};
+    [].slice.call(document.querySelectorAll("#bld-builtin-note .bl-edit")).forEach(function (box) {
+      var col = box.getAttribute("data-col");
+      var d = defs.filter(function (x) { return x.col === col; })[0]; if (!d) return;
+      var o = {};
+      var en = box.querySelector(".bl-en").value.trim(), ar = box.querySelector(".bl-ar").value.trim();
+      if (en) o.en = en;
+      if (ar) o.ar = ar;
+      var ch = box.querySelector(".bl-choices");
+      if (ch && ch.value.trim() !== builtinChoiceLines(d, null)) {
+        var list = ch.value.split("\n").map(function (line) {
+          var i = line.indexOf(" / ");   // spaced, so an answer like "Full/Part" stays whole
+          return i === -1 ? { v: line.trim(), ar: "" } : { v: line.slice(0, i).trim(), ar: line.slice(i + 3).trim() };
+        }).filter(function (c) { return c.v; });
+        if (list.length) o.choices = list;
+      }
+      var rq = box.querySelector(".bl-req");
+      if (rq && rq.checked === !!d.optional) o.required = rq.checked;
+      if (Object.keys(o).length) out[col] = o;
+    });
+    return out;
   }
   // Built-in forms only: where an extra question sits on the public form (app_fields.after_field).
   // Empty = at the end. Any built-in question can be the anchor, so this works for every built-in form.
@@ -14520,7 +14585,7 @@
       builtinTable[formKey] = { id: editingTableId, name: row.name, name_ar: row.name_ar, config: cfg };
       document.getElementById("bld-name").value = builtinName(formKey);
       document.getElementById("bld-name-ar").value = builtinNameAr(formKey);
-      document.getElementById("bld-builtin-note").innerHTML = builtinFieldsHtml(formKey, cfg.hidden || []);
+      document.getElementById("bld-builtin-note").innerHTML = builtinFieldsHtml(formKey, cfg.hidden || [], cfg.questions);
       setIntroInputs(cfg.intro);
       setPublicTitleInputs(cfg.title, formKey);
       setInviteInput(cfg.interviewMsg);
@@ -15137,7 +15202,7 @@
       // sees it until it arrives on WhatsApp. Only the form that shows the box writes it, so
       // saving Casting cannot clear a message it was never offered a box to edit.
       tableUpdate.config = Object.assign({}, prevCfg, {
-        hidden: hidden, intro: serializeIntro(), title: serializePublicTitle(),
+        hidden: hidden, intro: serializeIntro(), title: serializePublicTitle(), questions: serializeBuiltinQuestions(),
         interviewMsg: builtinEditKey === "job_applications" ? serializeInviteMsg() : (prevCfg.interviewMsg || null)
       });
     } else {
@@ -16298,12 +16363,16 @@
     var defs = BUILTIN_SCHEMA[formKey] || [];
     var hidden = builtinHidden[formKey] || [];
     var extras = (builtinExtra[formKey] || []).slice();
+    var qs = (builtinConfig[formKey] || {}).questions || {};
     var out = [];
     defs.forEach(function (d) {
       if (!d.core && hidden.indexOf(d.col) !== -1) return;
-      out.push({ id: "b-" + d.col, label: d.label, label_ar: d.ar || null, type: d.type || "short_text",
-        required: !d.optional, internal: false, builtin: true, only: d.only || null,
-        options: (d.choices || []).map(function (c) { return { en: c, ar: "" }; }) });
+      var o = qs[d.col] || {};
+      var ch = (Array.isArray(o.choices) && o.choices.length) ? o.choices.map(function (c) { return { en: c.v, ar: c.ar || "" }; })
+        : (d.choices || []).map(function (c, i) { return { en: c, ar: (d.choicesAr || [])[i] || "" }; });
+      out.push({ id: "b-" + d.col, label: (o.en || "").trim() || d.label, label_ar: (o.ar || "").trim() || d.ar || null,
+        type: d.type || "short_text", required: typeof o.required === "boolean" ? o.required : !d.optional,
+        internal: false, builtin: true, only: d.only || null, options: ch });
       extras.filter(function (f) { return f.after_field === d.col; })
         .forEach(function (f) { out.push(f); });
     });
