@@ -292,11 +292,45 @@
     if (span) span.textContent = "· " + (ar || dflt.ar);
     document.title = (en || dflt.en) + " — " + (ar || dflt.ar);
   }
+  // Same block as apply/index.html (casting has no editable answers, so choices never arrive):
+  // config.questions = { col: { en, ar, choices: [{v, ar}], required } }. Typed by a person
+  // and read from the database, so it goes in with textContent only. Nothing saved = the
+  // page exactly as served.
+  var qCfg = {};
+  function isRequired(col, dflt) { var o = qCfg[col]; return o && typeof o.required === "boolean" ? o.required : dflt; }
+  function applyQuestions(q) {
+    qCfg = (q && typeof q === "object") ? q : {};
+    Object.keys(qCfg).forEach(function (col) {
+      var o = qCfg[col] || {}, wrap = builtinWrap(col);
+      var lab = wrap && wrap.querySelector("label"); if (!lab) return;
+      var en = (o.en || "").trim(), ar = (o.ar || "").trim();
+      if (en && lab.firstChild && lab.firstChild.nodeType === 3) lab.firstChild.nodeValue = en + " ";
+      var sa = lab.querySelector(".ar"); if (ar && sa) sa.textContent = "/ " + ar;
+      var el = document.getElementById(HIDE_MAP[col] || ANCHOR_IDS[col] || col);
+      if (typeof o.required === "boolean") {
+        var sr = lab.querySelector(".req");
+        if (!sr) { sr = document.createElement("span"); sr.className = "req"; sr.textContent = "*"; lab.appendChild(document.createTextNode(" ")); lab.appendChild(sr); }
+        sr.style.display = o.required ? "" : "none";
+        if (el && el.placeholder === "Optional" && o.required) el.placeholder = "";
+      }
+      if (el && el.tagName === "SELECT" && Array.isArray(o.choices) && o.choices.length) {
+        var keep = el.value;
+        while (el.options.length > 1) el.remove(1);   // the first is "Select… / اختر"
+        o.choices.forEach(function (c) {
+          var v = String((c && c.v) || "").trim(); if (!v) return;
+          var a = String((c && c.ar) || "").trim();
+          el.appendChild(new Option(a ? v + " / " + a : v, v));
+        });
+        el.value = keep;   // a restored draft keeps its answer if that answer still exists
+      }
+    });
+  }
   db.rpc("get_form_config", { p_key: "casting" }).then(function (res) {
     if (res && !res.error && res.data) {
       if (res.data.hidden) { res.data.hidden.forEach(function (c) { hiddenCols[c] = true; }); applyHidden(); }
       renderIntro(res.data.intro);
       applyHeading(res.data.title);
+      applyQuestions(res.data.questions);
     }
   }).catch(function () {});
 
@@ -726,6 +760,8 @@
     msg.textContent = "";
 
     var hiddenIds = {}; Object.keys(hiddenCols).forEach(function (c) { if (HIDE_MAP[c]) hiddenIds[HIDE_MAP[c]] = true; });
+    // made optional in the editor = not checked here either
+    Object.keys(HIDE_MAP).forEach(function (c) { if (!isRequired(c, true)) hiddenIds[HIDE_MAP[c]] = true; });
     var REQUIRED = ["full_name", "dob", "branch", "university", "acted"].filter(function (id) { return !hiddenIds[id]; });
     REQUIRED.forEach(function (id) { markInvalid(id, false); });
     markInvalid("phone_local", false);
