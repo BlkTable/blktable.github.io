@@ -284,9 +284,7 @@
     background: var(--field-bg); color: var(--text); font-size: var(--fs-5); outline: none; width: 100%;
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
   }
-  input:focus, .bl-edit textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(45,127,249,0.25); }
-  .bl-edit textarea { padding: 13px 15px; border-radius: 10px; border: 1px solid var(--field-border); background: var(--field-bg);
-    color: var(--text); font: inherit; font-size: var(--fs-4); outline: none; width: 100%; resize: vertical; line-height: 1.5; }
+  input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(45,127,249,0.25); }
   /* The one vivid blue on the screen: whatever the primary action is. */
   button.primary {
     padding: 13px 16px; border-radius: 8px; border: none;
@@ -1788,28 +1786,15 @@
     color: var(--silver); font-size: var(--fs-3); }
   .scored-build #bld-total { display: block; }
   #bld-total b { font-family: var(--font-mono, monospace); font-size: var(--fs-4); color: var(--text); }
-  .bld-fixed { background: rgba(var(--wash),0.03); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 12px 0; }
-  .bld-fixed-h { color: var(--muted); font-size: var(--fs-3); margin-bottom: 8px; }
   .bld-chip { display: inline-block; margin: 0 6px 6px 0; padding: 4px 10px; border-radius: 999px; background: rgba(214,218,222,0.1); color: var(--silver); font-size: var(--fs-3); }
-  .bl-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid rgba(var(--wash),0.05); }
-  .bl-row:first-of-type { border-top: none; }
-  .bl-name { color: var(--text); font-size: var(--fs-4); }
-  .bl-lock { color: var(--muted); font-size: var(--fs-2); white-space: nowrap; }
-  .bl-toggle { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: var(--fs-3); cursor: pointer; white-space: nowrap; }
-  .bl-toggle input { width: auto; height: auto; }
-  .bl-edit { padding: 0 0 8px; }
-  .bl-edit summary { color: var(--muted); font-size: var(--fs-2); cursor: pointer; }
-  .bl-edit[open] { display: grid; gap: 6px; }
-  .bl-edit[open] summary { margin-bottom: 2px; }
-  .bl-item + .bl-item .bl-row { border-top: 1px solid rgba(var(--wash),0.05); }
-  .bl-row .bl-name { flex: 1; }
   .bl-move { display: inline-flex; gap: 2px; }
   .bl-move button { width: 26px; height: 26px; padding: 0; border-radius: 6px; border: 1px solid var(--line); background: transparent;
     color: var(--muted); cursor: pointer; font-size: var(--fs-3); line-height: 1; }
   .bl-move button:hover { color: var(--text); border-color: var(--line-2, var(--line)); }
-  .bl-cond { display: grid; gap: 6px; }
-  .bl-cond select { width: auto; max-width: 100%; min-height: 38px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--field-border);
-    background: var(--field-bg); color: var(--text); font-size: var(--fs-4); outline: none; font-family: inherit; }
+  .bl-move { align-self: center; }
+  .bl-hint { color: var(--muted); font-size: var(--fs-3); margin: 0 0 8px; }
+  .bld-field input.bl-condv { flex: 1; min-width: 160px; }
+  .bld-field select:disabled, .bld-answer input:disabled { opacity: 0.6; }
   .u-inp { width: 100%; height: 44px; padding: 0 12px; margin-bottom: 10px; border-radius: 10px; border: 1px solid var(--field-border); background: var(--field-bg); color: var(--text); font-size: var(--fs-4); outline: none; }
   .u-inp:focus { border-color: var(--silver); }
   .u-chk { display: flex; align-items: center; gap: 8px; color: var(--text); font-size: var(--fs-4); cursor: pointer; flex: 1; min-width: 0; }
@@ -2734,7 +2719,6 @@
         <!-- Everything you can change about a table. Moved between this modal (creating one)
              and the Form tab (editing one) so there is a single editor, not two that drift. -->
         <div id="bld-slot"><div id="bld-body">
-          <div id="bld-builtin-note" style="display:none;"></div>
           <div class="fp-label" id="bld-name-lab" style="margin: 0 0 6px;">Form name <span style="color:var(--muted);font-weight:400;">— the title applicants read at the top of the form, and how it is named here.</span></div>
           <div class="bld-two" id="bld-names">
             <textarea id="bld-name" rows="1" placeholder="Table name (English)"></textarea>
@@ -2775,6 +2759,7 @@
             <div class="bld-scope-note" id="bld-scope-note" style="display:none;"></div>
           </div>
           <div class="fp-label" id="bld-q-lab" style="margin: 16px 0 6px;">Questions</div>
+          <div id="bld-builtin-note" style="display:none;"></div>
           <div class="bld-fields" id="bld-fields"></div>
           <div id="bld-total"></div>
           <button type="button" class="btn-save" id="bld-add-field" style="margin-top: 4px;">＋ Add question</button>
@@ -13805,6 +13790,7 @@
     ["bld-name", "bld-name-ar", "bld-intro", "bld-intro-ar", "bld-invite"]
       .forEach(function (id) { bldGrow(document.getElementById(id)); });
     [].slice.call(bldHost().querySelectorAll("textarea")).forEach(bldGrow);
+    [].slice.call(document.querySelectorAll("#bld-builtin-note textarea")).forEach(bldGrow);
   }
   wireBldGrow(document.getElementById("bld-name"));
   wireBldGrow(document.getElementById("bld-name-ar"));
@@ -14345,7 +14331,7 @@
     var isCreate = mode === "create", isBuiltin = mode === "builtin";
     document.getElementById("bld-title").textContent = isCreate ? "New table" : (isBuiltin ? "Edit: " + name : "Edit table");
     document.getElementById("bld-sub").textContent = isCreate ? purposeOf(builderPurpose).blurb
-      : (isBuiltin ? "The built-in questions are fixed. Add your own extra questions below — they appear on the form and in each entry."
+      : (isBuiltin ? "Edit, reorder or add questions. A built-in question cannot be deleted, only taken off the form, and one marked 🔒 is always asked."
       : "Add, edit, or remove questions. Changes apply to new submissions.");
     document.getElementById("bld-save").textContent = isCreate ? "Create table" : "Save changes";
     document.getElementById("bld-discard").style.display = isCreate ? "" : "none";
@@ -14466,10 +14452,12 @@
   }
   // A built-in question's answers as editor lines, "English / Arabic" one per line: the
   // saved ones if an admin changed them, else what the page ships with.
-  function builtinChoiceLines(d, o) {
-    var list = (o && Array.isArray(o.choices) && o.choices.length) ? o.choices
+  function builtinChoices(d, o) {
+    return (o && Array.isArray(o.choices) && o.choices.length) ? o.choices
       : (d.choices || []).map(function (v, i) { return { v: v, ar: (d.choicesAr || [])[i] || "" }; });
-    return list.map(function (c) { return c.ar ? c.v + " / " + c.ar : c.v; }).join("\n");
+  }
+  function builtinChoiceLines(d, o) {
+    return builtinChoices(d, o).map(function (c) { return c.ar ? c.v + " / " + c.ar : c.v; }).join("\n");
   }
   // Can this built-in question be made optional/required? Core ones feed the hiring cycle
   // and the record itself; the country-only ones are required whenever they are asked.
@@ -14520,44 +14508,102 @@
     }
     sel.removeAttribute("data-keep");
   }
+  // One answer line, in the answers editor's own markup. No points or N/A: /apply and /cast
+  // do not score. A locked line is shown so the admin can see the answers, but not changed.
+  function builtinAnswerLine(c, locked) {
+    var dis = locked ? " disabled" : "";
+    return '<div class="bld-answer"><input class="ans-en" placeholder="Answer (English)" value="' + esc(c.v || "") + '"' + dis + ">" +
+      '<input class="ans-ar" dir="rtl" placeholder="الإجابة (عربي)" value="' + esc(c.ar || "") + '"' + dis + ">" +
+      (locked ? "" : '<button type="button" class="ans-rm" title="Remove this answer">✕</button>') + "</div>";
+  }
+  // The built-in questions drawn as the same cards every other form's questions are, in
+  // their own list: they are config, not app_fields rows, so they must never be inside
+  // bldHost(), which the save writes to app_fields. Locked parts are shown disabled.
   function builtinFieldsHtml(formKey, hidden, questions, order) {
     var defs = BUILTIN_SCHEMA[formKey] || [];
     var qs = questions || {};
     var ordered = builtinOrderCols(formKey, order).map(function (c) { return defs.filter(function (d) { return d.col === c; })[0]; });
-    var rows = ordered.map(function (d) {
+    var cb = ' style="width:auto;height:auto;"';
+    var cards = ordered.map(function (d) {
       var o = qs[d.col] || {};
       var shown = (o.en || "").trim() || d.label;
-      var nm = '<span class="bl-name">' + esc(shown) +
-        (d.only ? ' <span style="color:var(--muted);font-weight:400;">— ' + esc(d.only) + "</span>" : "") + "</span>";
-      var right = d.core ? '<span class="bl-lock">🔒 required</span>'
-        : '<label class="bl-toggle"><input type="checkbox" class="bl-cb" data-col="' + d.col + '" ' + (hidden.indexOf(d.col) === -1 ? "checked" : "") + "> on form</label>";
+      var typeLab = (FIELD_TYPES.filter(function (t) { return t.v === d.type; })[0] || {}).label || d.type;
       var req = typeof o.required === "boolean" ? o.required : !d.optional;
-      var edit = '<details class="bl-edit" data-col="' + d.col + '"><summary>Edit question</summary>' +
-        '<input class="bl-en" placeholder="' + esc(d.label) + '" value="' + esc(o.en || "") + '">' +
-        '<input class="bl-ar" dir="rtl" placeholder="' + esc(d.ar || "") + '" value="' + esc(o.ar || "") + '">' +
-        (d.answers ? '<textarea class="bl-choices" rows="4" placeholder="One answer per line: English / عربي">' + esc(builtinChoiceLines(d, o)) + "</textarea>" : "") +
-        (builtinReqEditable(d) ? '<label class="bl-toggle"><input type="checkbox" class="bl-req"' + (req ? " checked" : "") + "> required</label>" : "") +
-        // Not on core questions: the hiring link needs every one of them answered.
-        (d.core ? "" : '<div class="bl-cond"><label class="bl-toggle">ask only if <select class="bl-condf" data-keep="' + esc((o.showIf && o.showIf.field) || "") + '"></select></label>' +
-          '<input class="bl-condv" placeholder="answer, e.g. Yes (several: Yes, Maybe; empty = any answer)" value="' + esc(o.showIf && o.showIf.equals ? [].concat(o.showIf.equals).join(", ") : "") + '"></div>') +
-        "</details>";
       var move = '<span class="bl-move"><button type="button" class="bl-up" title="Move up" aria-label="Move ' + esc(shown) + ' up">↑</button>' +
         '<button type="button" class="bl-down" title="Move down" aria-label="Move ' + esc(shown) + ' down">↓</button></span>';
-      return '<div class="bl-item" data-col="' + d.col + '"><div class="bl-row">' + move + nm + right + "</div>" + edit + "</div>";
+      var r1 = '<div class="r1"><span class="bld-drag" title="Drag to reorder">⠿</span>' + move +
+        '<textarea class="bl-en" rows="1" placeholder="' + esc(d.label) + '">' + esc(shown) + "</textarea>" +
+        '<textarea class="bl-ar" rows="1" dir="rtl" placeholder="' + esc(d.ar || "") + '">' + esc((o.ar || "").trim() || d.ar || "") + "</textarea></div>";
+      var reqHtml = builtinReqEditable(d)
+        ? '<label class="req-lbl"><input type="checkbox" class="bl-req"' + (req ? " checked" : "") + cb + "> required</label>"
+        : '<label class="req-lbl" title="' + (d.core ? "Always asked: the record and the hiring link need it." : "Required whenever it is asked.") +
+          '"><input type="checkbox" checked disabled' + cb + "> required 🔒</label>";
+      // Not on core questions: the hiring link needs every one of them answered.
+      var hasCond = !!(o.showIf && o.showIf.field);
+      var cond = d.core ? "" : '<label class="req-lbl">ask only if <select class="bl-condf" data-keep="' + esc(hasCond ? o.showIf.field : "") + '"></select></label>' +
+        '<input class="bl-condv" placeholder="answer, e.g. Yes (several: Yes, Maybe; empty = any answer)" value="' +
+        esc(hasCond && o.showIf.equals ? [].concat(o.showIf.equals).join(", ") : "") + '"' + (hasCond ? "" : ' style="display:none;"') + ">";
+      var only = d.only ? '<span class="req-lbl">only ' + esc(d.only) + "</span>" : "";
+      var onForm = d.core ? "" : '<label class="req-lbl" style="margin-left:auto;"><input type="checkbox" class="bl-cb" data-col="' + d.col + '"' +
+        (hidden.indexOf(d.col) === -1 ? " checked" : "") + cb + "> on form</label>";
+      var r2 = '<div class="r2"><select class="bl-type" disabled title="A built-in question keeps its type"><option>' + esc(typeLab) + "</option></select>" +
+        reqHtml + cond + only + onForm + "</div>";
+      var ans = !d.choices ? "" : '<div class="bld-answers"><div class="ans-head">Answers people can pick from' +
+        (d.answers ? "" : " (fixed: the hiring link reads them)") + '</div><div class="ans-list">' +
+        builtinChoices(d, o).map(function (c) { return builtinAnswerLine(c, !d.answers); }).join("") + "</div>" +
+        (d.answers ? '<button type="button" class="ans-add">+ Add answer</button>' : "") + "</div>";
+      return '<div class="bld-field bl-item' + (d.choices ? " has-answers" : "") + '" data-col="' + d.col + '">' + r1 + r2 + ans + "</div>";
     }).join("");
-    return '<div class="bld-fixed"><div class="bld-fixed-h">Built-in questions — ↑ ↓ change the order, untick one to remove it from the form (existing answers are kept). “Edit question” changes its wording, answers, whether it is required and when it is asked; a box left empty keeps the original:</div>' + rows + "</div>";
+    return '<div class="bl-hint">Built-in questions. Untick “on form” to stop asking one; answers already given are kept.</div>' + cards +
+      '<div class="bl-hint" style="margin-top:14px;">Your own questions</div>';
   }
-  // Wired once per render: the arrows move a question (with its edit box) one place, and the
-  // condition lists fill themselves when opened.
+  // Wired once per render, on the panel: handlers are assigned, not added, because the panel
+  // element stays between openings and a listener per opening would act several times per click.
+  var blDragEl = null;
   function wireBuiltinFields(host) {
-    // assigned, not added: the panel element stays between openings, and a listener per
-    // opening would move a question several places per click
     host.onclick = function (e) {
-      var b = e.target.closest && e.target.closest(".bl-up, .bl-down"); if (!b) return;
-      var item = b.closest(".bl-item");
-      if (b.classList.contains("bl-up")) { var p = item.previousElementSibling; if (p && p.classList.contains("bl-item")) item.parentNode.insertBefore(item, p); }
-      else { var n = item.nextElementSibling; if (n && n.classList.contains("bl-item")) item.parentNode.insertBefore(n, item); }
-      b.focus();
+      var t = e.target;
+      var b = t.closest && t.closest(".bl-up, .bl-down");
+      if (b) {
+        var item = b.closest(".bl-item");
+        if (b.classList.contains("bl-up")) { var p = item.previousElementSibling; if (p && p.classList.contains("bl-item")) item.parentNode.insertBefore(item, p); }
+        else { var n = item.nextElementSibling; if (n && n.classList.contains("bl-item")) item.parentNode.insertBefore(n, item); }
+        b.focus();
+        return;
+      }
+      if (t.classList.contains("ans-add")) {
+        var list = t.parentNode.querySelector(".ans-list");
+        list.insertAdjacentHTML("beforeend", builtinAnswerLine({}, false));
+        list.lastChild.querySelector(".ans-en").focus();
+      } else if (t.classList.contains("ans-rm")) {
+        var l = t.closest(".ans-list");
+        t.closest(".bld-answer").remove();
+        if (!l.children.length) l.insertAdjacentHTML("beforeend", builtinAnswerLine({}, false));
+      }
+    };
+    host.onchange = function (e) {
+      if (!e.target.classList.contains("bl-condf")) return;
+      var v = e.target.closest(".bl-item").querySelector(".bl-condv");
+      v.style.display = e.target.value ? "" : "none";
+      if (!e.target.value) v.value = "";
+    };
+    // Dragged by the handle, within this list only: blDragEl, not bldDragEl, so neither list
+    // accepts the other's cards.
+    function handleItem(e) { var h = e.target.closest && e.target.closest(".bld-drag"); return h && h.closest(".bl-item"); }
+    host.onmousedown = function (e) { var it = handleItem(e); if (it) it.draggable = true; };
+    host.onmouseup = function (e) { var it = handleItem(e); if (it) it.draggable = false; };
+    host.ondragstart = function (e) {
+      var it = e.target.closest && e.target.closest(".bl-item");
+      if (!it || !it.draggable) return;
+      blDragEl = it; it.classList.add("dragging"); e.dataTransfer.effectAllowed = "move";
+      try { e.dataTransfer.setData("text/plain", ""); } catch (_) {}
+    };
+    host.ondragend = function () { if (blDragEl) { blDragEl.classList.remove("dragging"); blDragEl.draggable = false; } blDragEl = null; };
+    host.ondragover = function (e) {
+      if (!blDragEl) return; e.preventDefault();
+      var after = bldDragAfter(host, e.clientY);
+      var last = host.querySelectorAll(".bl-item"); last = last[last.length - 1];
+      if (after) host.insertBefore(blDragEl, after); else if (last !== blDragEl) host.insertBefore(blDragEl, last.nextSibling);
     };
     [].slice.call(host.querySelectorAll(".bl-condf")).forEach(function (sel) {
       var col = sel.closest(".bl-item").getAttribute("data-col");
@@ -14565,6 +14611,7 @@
       sel.addEventListener("mousedown", function () { builtinCondOptions(sel, col); });
       sel.addEventListener("focus", function () { builtinCondOptions(sel, col); });
     });
+    [].slice.call(host.querySelectorAll(".bl-en, .bl-ar")).forEach(function (el) { wireBldGrow(el); });
   }
   function serializeBuiltinOrder() {
     var order = [].slice.call(document.querySelectorAll("#bld-builtin-note .bl-item")).map(function (it) { return it.getAttribute("data-col"); });
@@ -14576,20 +14623,19 @@
   // values are what get stored on the record, so a changed answer does not rewrite old ones.
   function serializeBuiltinQuestions() {
     var defs = BUILTIN_SCHEMA[builtinEditKey] || [], out = {};
-    [].slice.call(document.querySelectorAll("#bld-builtin-note .bl-edit")).forEach(function (box) {
+    [].slice.call(document.querySelectorAll("#bld-builtin-note .bl-item")).forEach(function (box) {
       var col = box.getAttribute("data-col");
       var d = defs.filter(function (x) { return x.col === col; })[0]; if (!d) return;
       var o = {};
       var en = box.querySelector(".bl-en").value.trim(), ar = box.querySelector(".bl-ar").value.trim();
-      if (en) o.en = en;
-      if (ar) o.ar = ar;
-      var ch = box.querySelector(".bl-choices");
-      if (ch && ch.value.trim() !== builtinChoiceLines(d, null)) {
-        var list = ch.value.split("\n").map(function (line) {
-          var i = line.indexOf(" / ");   // spaced, so an answer like "Full/Part" stays whole
-          return i === -1 ? { v: line.trim(), ar: "" } : { v: line.slice(0, i).trim(), ar: line.slice(i + 3).trim() };
+      if (en && en !== d.label) o.en = en;            // the boxes start filled with the original
+      if (ar && ar !== (d.ar || "")) o.ar = ar;
+      if (d.answers) {
+        var list = [].slice.call(box.querySelectorAll(".bld-answer")).map(function (l) {
+          return { v: l.querySelector(".ans-en").value.trim(), ar: l.querySelector(".ans-ar").value.trim() };
         }).filter(function (c) { return c.v; });
-        if (list.length) o.choices = list;
+        var lines = list.map(function (c) { return c.ar ? c.v + " / " + c.ar : c.v; }).join("\n");
+        if (list.length && lines !== builtinChoiceLines(d, null)) o.choices = list;
       }
       var rq = box.querySelector(".bl-req");
       if (rq && rq.checked === !!d.optional) o.required = rq.checked;
