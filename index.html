@@ -3161,6 +3161,8 @@
   function canCreateTablesFrom(profile) {
     return !!(profile && (profile.role === "admin" || profile.can_create_tables));
   }
+  // The Form tab's editor: an admin, or whoever created this table (a built-in form has no creator).
+  function mayEditFace(face) { return !!(face && (isAdmin || (face.table && mayModifyTable(face.table, myUserId, false)))); }
   function mayModifyTable(table, myUserId, isAdminFlag) {
     return !!(isAdminFlag || (table && table.created_by && table.created_by === myUserId));
   }
@@ -11321,7 +11323,7 @@
     var host = document.getElementById("custom-fprev"); if (!host) return;
     var fields = face.preview || [];
     var modeSeg = document.getElementById("fform-mode");
-    if (modeSeg) modeSeg.style.display = isAdmin ? "" : "none";
+    if (modeSeg) modeSeg.style.display = mayEditFace(face) ? "" : "none";
     var pub = fields.filter(function (f) { return !f.internal; });
     var staff = fields.length - pub.length;
     if (!pub.length) {
@@ -16569,8 +16571,8 @@
     formPaneScope = scope;
     if (!face) return;
     var modeSeg = document.getElementById("fform-mode");
-    // only an admin can change a form, so only an admin is offered the switch
-    if (modeSeg) modeSeg.style.display = isAdmin ? "" : "none";
+    // only an admin or the form's creator can change it, so only they are offered the switch
+    if (modeSeg) modeSeg.style.display = mayEditFace(face) ? "" : "none";
     // setFormMode draws the preview, so it always reflects the questions as they are now
     // rather than as they were when the table loaded
     setFormMode("preview");
@@ -16579,7 +16581,7 @@
   // stages, actions and review chain too. Nothing about a form is editable in one place
   // and not the other; there is only one editor.
   function mountFormEditor(face) {
-    if (!face || !isAdmin) return Promise.resolve();
+    if (!mayEditFace(face)) return Promise.resolve();
     var msg = document.getElementById("fform-msg");
     if (msg) { msg.className = "fform-msg"; msg.textContent = "Loading…"; }
     // Claimed before the load, not after it: setFormMode("edit") runs while this is still in
