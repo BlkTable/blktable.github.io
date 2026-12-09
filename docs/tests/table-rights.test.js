@@ -22,4 +22,20 @@ t('auditLine falls back for unknown action/actor', ()=>{
   const s=API.auditLine({action:'weird_action'});
   assert.ok(s.indexOf('Someone')>=0 && s.indexOf('weird_action')>=0);
 });
+// The Form tab's editor follows the same rule. It used to check isAdmin alone, so a creator's
+// Edit button opened an editor that never loaded (o.dudin, "Awar", 2026-12-09).
+{
+  const js=scripts('index.html');
+  const line=(js.match(/\n  function mayEditFace\(face\).*/)||[''])[0];
+  const mk=(isAdmin,me)=>{const c={isAdmin,myUserId:me};vm.createContext(c);new vm.Script(grab(js,'mayModifyTable','index.html')+line+'\nthis.f=typeof mayEditFace==="function"?mayEditFace:null;').runInContext(c);return c.f||(()=>null);};
+  const mine={table:{created_by:'me'}}, theirs={table:{created_by:'x'}}, builtin={table:null,builtinKey:'casting'};
+  t('creator gets the form editor', ()=>assert.strictEqual(mk(false,'me')(mine),true));
+  t('someone else does not', ()=>assert.strictEqual(mk(false,'me')(theirs),false));
+  t('built-in forms stay admin-only', ()=>assert.strictEqual(mk(false,'me')(builtin),false));
+  t('admin gets every editor', ()=>assert.strictEqual(mk(true,'me')(builtin)&&mk(true,'me')(theirs),true));
+  t('the editor and its switch use it, not isAdmin', ()=>{
+    assert.ok(/function mountFormEditor\(face\) \{\s*if \(!mayEditFace\(face\)\)/.test(js));
+    assert.strictEqual((js.match(/modeSeg\.style\.display = isAdmin/g)||[]).length,0);
+  });
+}
 console.log(n+' table-rights tests passed');
