@@ -1100,7 +1100,7 @@ td.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
       body = '<div class="panel"><h2>Stores</h2><p class="hint" style="margin:0">The store list is BLK Tables branches: ' + CAT.branches.length + " in the audit, " + (CAT.allBranches.length - CAT.branches.length) + " left out (In audit = No; they stay in BLK Tables for other forms). These details drive report routing and drive-thru N/A. " +
         (synced ? "Shop leader names and phones come from the cashier dashboard every hour (last copy " + esc(String(synced).slice(0, 16).replace("T", " ")) + " UTC). Greyed ones are managed there: change the leader in cashier, not here. Stores cashier has no leader for stay editable."
                 : "Shop leader names and phones come from TVCL fleet: " + (pulled ? "last pulled " + esc(String(pulled).slice(0, 10)) : "not pulled yet") + ". A pull only fills blanks, so edits here are kept.") + "</p></div>" +
-        '<div class="tbl"><table><thead><tr><th>Store</th><th>In audit</th><th>Market</th><th>Ownership</th><th>Drive-thru</th><th>Store leader</th><th>Phone</th><th>Leader email</th><th>Leader login</th><th>Franchisee</th><th>Franchisee email</th><th>Area leader</th></tr></thead><tbody>' +
+        '<div class="tbl"><table><thead><tr><th>Store</th><th>In audit</th><th>Market</th><th>Ownership</th><th>Drive-thru</th><th>Store leader</th><th>Phone</th><th>Leader email</th><th>Leader login</th><th>Franchisee</th><th>Franchisee email</th><th>Area leader</th><th>Mini area leader</th></tr></thead><tbody>' +
         CAT.allBranches.map(function (b) {
           var p = CAT.profiles[b.id] || {}, fr = p.ownership === "Franchise", co = p.ownership === "Company";
           function inp(k, ph, off) { return '<input data-sp="' + b.id + '" data-k="' + k + '" value="' + esc(p[k]) + '"' + (ph ? ' placeholder="' + ph + '"' : "") + (off ? " disabled" : "") + ">"; }
@@ -1112,13 +1112,15 @@ td.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
             "<td>" + inp("store_leader_name", "", !!p.store_leader_synced_at) + "</td><td>" + inp("store_leader_phone", "", !!p.store_leader_synced_at) + "</td><td>" + inp("store_leader_email", co ? "needed for reports" : "") + "</td>" +
             '<td><select data-sp="' + b.id + '" data-k="store_leader_user_id">' + userOptions(p.store_leader_user_id) + "</select></td>" +
             "<td>" + inp("partner_name", "", co) + "</td><td>" + inp("partner_email", fr ? "needed for reports" : "", co) + "</td>" +
-            '<td><select data-sp="' + b.id + '" data-k="area_leader_id"><option value="">None</option>' + CAT.areas.map(function (a) { return '<option value="' + a.id + '"' + (a.id === p.area_leader_id ? " selected" : "") + ">" + esc(a.name) + "</option>"; }).join("") + "</select></td></tr>";
+            '<td><select data-sp="' + b.id + '" data-k="area_leader_id"><option value="">None</option>' + CAT.areas.map(function (a) { return '<option value="' + a.id + '"' + (a.id === p.area_leader_id ? " selected" : "") + ">" + esc(a.name) + "</option>"; }).join("") + "</select></td>" +
+            '<td title="Set in BlkHR (Org Nodes, Mini Area Leader)">' + esc((areaById(p.mini_area_leader_id) || {}).name || "-") + "</td></tr>";
         }).join("") + "</tbody></table></div>";
     }
     if (SET.tab === "areas") {
-      body = '<div class="panel"><div class="row"><div class="grow"><h2>Area leaders</h2><p class="hint" style="margin:0">Company stores report to the area leader assigned here. A store has one area leader. Link a login so they can edit Playbooks for their branches.</p></div><button type="button" class="btn" id="add-area">Add area leader</button></div></div>' +
+      body = '<div class="panel"><div class="row"><div class="grow"><h2>Area leaders</h2><p class="hint" style="margin:0">Company stores report to the area leader assigned here. A store has one area leader. Link a login so they can edit Playbooks for their branches. Mini area leaders come from BlkHR (Org Nodes, Mini Area Leader): they get their mini area&#39;s reports and edit rights, and the store keeps its area leader.</p></div><button type="button" class="btn" id="add-area">Add area leader</button></div></div>' +
         CAT.areas.map(function (a) {
           var mine = CAT.branches.filter(function (b) { return (CAT.profiles[b.id] || {}).area_leader_id === a.id; });
+          var minis = CAT.branches.filter(function (b) { return (CAT.profiles[b.id] || {}).mini_area_leader_id === a.id; });
           var free = CAT.branches.filter(function (b) { return (CAT.profiles[b.id] || {}).area_leader_id !== a.id && (CAT.profiles[b.id] || {}).ownership !== "Franchise"; });
           return '<div class="panel"><div class="fields" style="padding:0">' +
             '<div class="f"><label for="al-n-' + a.id + '">Name</label><input id="al-n-' + a.id + '" data-al="' + a.id + '" data-k="name" value="' + esc(a.name) + '"></div>' +
@@ -1127,6 +1129,7 @@ td.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
             '<div class="f"><label for="al-u-' + a.id + '">Login</label><select id="al-u-' + a.id + '" data-al="' + a.id + '" data-k="user_id">' + userOptions(a.user_id) + "</select></div></div>" +
             '<p class="h4" style="margin-top:12px">Branches (' + mine.length + ')</p><div class="chips">' +
             (mine.map(function (b) { return '<span class="chip">' + esc(b.name) + '<button type="button" data-unassign="' + b.id + '" aria-label="Remove ' + esc(b.name) + '">&times;</button></span>'; }).join("") || '<span class="hint">No branches yet.</span>') + "</div>" +
+            (minis.length ? '<p class="h4" style="margin-top:12px">Mini area (' + minis.length + ', set in BlkHR)</p><div class="chips">' + minis.map(function (b) { return '<span class="chip">' + esc(b.name) + "</span>"; }).join("") + "</div>" : "") +
             '<div class="row" style="margin-top:10px"><select id="assign-' + a.id + '" aria-label="Branch to add"><option value="">Add a branch</option>' +
             free.map(function (b) { var cur = areaById((CAT.profiles[b.id] || {}).area_leader_id); return '<option value="' + b.id + '">' + esc(b.name) + (cur ? " (now " + esc(cur.name) + ")" : "") + "</option>"; }).join("") +
             '</select><button type="button" class="btn ghost sm" data-assign="' + a.id + '">Add</button><span class="grow"></span><button type="button" class="btn danger sm" data-delarea="' + a.id + '">Remove leader</button></div></div>';
@@ -1200,7 +1203,7 @@ td.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
       var d = await db.from("area_leaders").delete().eq("id", id);
       if (d.error) return toast("Not removed: " + d.error.message);
       CAT.areas = CAT.areas.filter(function (a) { return a.id !== id; });
-      Object.keys(CAT.profiles).forEach(function (k) { if (CAT.profiles[k].area_leader_id === id) CAT.profiles[k].area_leader_id = null; });
+      Object.keys(CAT.profiles).forEach(function (k) { if (CAT.profiles[k].area_leader_id === id) CAT.profiles[k].area_leader_id = null; if (CAT.profiles[k].mini_area_leader_id === id) CAT.profiles[k].mini_area_leader_id = null; });
       toast("Removed. Its branches now have no area leader"); return renderSettings();
     }
     var am = t.closest("[data-addmail]");
