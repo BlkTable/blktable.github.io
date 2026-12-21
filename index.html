@@ -15608,7 +15608,7 @@
   }
   function renderRolesManager() {
     var box = document.getElementById("roles-mgr"); if (!box) return;
-    db.from("role_access").select("krom_role,table_key,can_edit,can_manage,shops,staff_fields_only").order("krom_role").then(function (r) {
+    db.from("role_access").select("krom_role,table_key,can_edit,can_manage,shops,staff_fields_only,needs_named").order("krom_role").then(function (r) {
       if (!r || r.error) { box.textContent = "Could not load KROM+ roles."; return; }
       var tables = [{ key: "job_applications", name: builtinName("job_applications") }, { key: "casting", name: builtinName("casting") }]
         .concat(customTables.map(function (t) { return { key: t.id, name: t.name }; }));
@@ -15617,7 +15617,7 @@
         (r.data.length ? r.data.map(function (a) {
           return '<div class="brn-row" data-role="' + esc(a.krom_role) + '" data-key="' + esc(a.table_key) + '"><b style="min-width:150px;">' + esc(a.krom_role) + "</b>" +
             "<span style=\"flex:1 1 200px;\">" + esc(keyName(a.table_key)) + "</span>" +
-            '<span class="kid-n">' + (a.can_manage ? "manage" : a.can_edit ? (a.staff_fields_only ? "edit staff fields only" : "edit") : "view") + " · " + esc(KROM_SHOPS[a.shops] || a.shops) + "</span>" +
+            '<span class="kid-n">' + (a.can_manage ? "manage" : a.can_edit ? (a.staff_fields_only ? "edit staff fields only" : "edit") : "view") + " · " + esc(KROM_SHOPS[a.shops] || a.shops) + (a.needs_named ? " · named list only" : "") + "</span>" +
             '<button type="button" class="btn-del ra-del">Remove</button></div>';
         }).join("") : '<div class="kid-n">No roles set: nobody gets anything from KROM+ yet.</div>') +
         '<div class="brn-add" style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">' +
@@ -15639,6 +15639,45 @@
         var role = document.getElementById("ra-role").value, lvl = document.getElementById("ra-level").value;
         db.from("role_access").upsert({ krom_role: role, table_key: document.getElementById("ra-table").value,
           can_edit: lvl !== "view", can_manage: lvl === "manage", staff_fields_only: lvl === "staff", shops: document.getElementById("ra-shops").value }).then(function (x) {
+          if (x.error) { window.alert("Could not add: " + x.error.message); return; }
+          resyncRole(role).then(function () { renderRolesManager(); loadUsers(); });
+        });
+      });
+      renderNamedLists(box);
+    });
+  }
+  // Rows marked "named list only" (HR, Accounting) open only for people with the role AND on this
+  // list, because people who edit logins in the cashier Admin tab can set those roles (Anan's review).
+  function renderNamedLists(box) {
+    var wrap = document.createElement("div"); wrap.style.marginTop = "16px"; box.appendChild(wrap);
+    Promise.all([db.from("krom_named_access").select("krom_role,employee_no,note").order("krom_role"),
+                 db.from("krom_people").select("employee_no,name").eq("active", true)]).then(function (res) {
+      var r = res[0], ppl = {};
+      ((res[1] && res[1].data) || []).forEach(function (k) { ppl[k.employee_no] = k.name; });
+      if (!r || r.error) { wrap.textContent = "Could not load the named lists."; return; }
+      wrap.innerHTML = '<div class="kid-n" style="margin:0 0 8px;"><b>Named lists.</b> A row marked "named list only" opens only for people with that role who are also on its list.</div>' +
+        (r.data.length ? r.data.map(function (n) {
+          return '<div class="brn-row" data-role="' + esc(n.krom_role) + '" data-emp="' + esc(n.employee_no) + '"><b style="min-width:150px;">' + esc(n.krom_role) + "</b>" +
+            '<span style="flex:1 1 200px;">' + esc(ppl[n.employee_no] || n.note || "") + ' <span class="kid-n">#' + esc(n.employee_no) + (ppl[n.employee_no] ? "" : " · not active in BlkHR") + "</span></span>" +
+            '<button type="button" class="btn-del nl-del">Remove</button></div>';
+        }).join("") : '<div class="kid-n">Nobody on a named list.</div>') +
+        '<div class="brn-add" style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">' +
+          '<select id="nl-role"><option value="hr">hr</option><option value="accounting">accounting</option></select>' +
+          '<input id="nl-emp" placeholder="Employee number" inputmode="numeric" style="flex:0 1 160px;">' +
+          '<button type="button" class="btn-save" id="nl-add">＋ Add to list</button></div>';
+      [].slice.call(wrap.querySelectorAll(".nl-del")).forEach(function (b) {
+        b.addEventListener("click", function () {
+          var row = b.closest(".brn-row"), role = row.getAttribute("data-role");
+          db.from("krom_named_access").delete().match({ krom_role: role, employee_no: row.getAttribute("data-emp") }).then(function (x) {
+            if (x.error) { window.alert("Could not remove: " + x.error.message); return; }
+            resyncRole(role).then(function () { renderRolesManager(); loadUsers(); });
+          });
+        });
+      });
+      wrap.querySelector("#nl-add").addEventListener("click", function () {
+        var role = wrap.querySelector("#nl-role").value, emp = wrap.querySelector("#nl-emp").value.trim();
+        if (!ppl[emp]) { window.alert("No active BlkHR employee with number " + emp + "."); return; }
+        db.from("krom_named_access").insert({ krom_role: role, employee_no: emp, note: ppl[emp] }).then(function (x) {
           if (x.error) { window.alert("Could not add: " + x.error.message); return; }
           resyncRole(role).then(function () { renderRolesManager(); loadUsers(); });
         });
