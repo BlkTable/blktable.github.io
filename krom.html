@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Signing in - BLK Tables</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #111; color: #eee; display: grid; place-items: center; min-height: 100vh; margin: 0; }
+  main { max-width: 420px; padding: 24px; text-align: center; }
+  a { color: #fff; }
+</style>
+</head>
+<body>
+<!-- Finishes a KROM+ sign-in (plans/krom-signin.md): the krom-signin function sends the person here with a
+     one-time code and the state in the # part. The code becomes a normal session, then back to the page they came from. -->
+<main><h1 id="t">Signing you in…</h1><p id="m"></p></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.3" integrity="sha384-l8ah+VgaWtk1mvOe9VC+OirC6qHFF4yH7l7mKRidV9MSti3E9F463bMp6ZVN4kuC" crossorigin="anonymous"></script>
+<script>
+(function () {
+  var p = new URLSearchParams(location.hash.slice(1));
+  history.replaceState(null, "", location.pathname); // the code never stays in the address bar or history
+  var want = sessionStorage.getItem("krom_state"), back = sessionStorage.getItem("krom_return") || "/";
+  sessionStorage.removeItem("krom_state");
+  if (!/^\/[A-Za-z0-9\/._-]*$/.test(back)) back = "/";
+  var words = {
+    no_access: "You signed in with KROM+, but your job role has nothing in BLK Tables yet. Ask your admin.",
+    not_active: "Your employee record is not active in BlkHR. Ask HR.",
+    used_token: "That sign-in was already used. Try again.",
+    bad_token: "KROM+ sign-in could not be checked. Try again.",
+    bad_state: "This sign-in was not started from this tab. Try again."
+  };
+  function fail(code) {
+    document.getElementById("t").textContent = "Could not sign you in";
+    document.getElementById("m").innerHTML = (words[code] || "Something went wrong. Try again.") + ' <br><br><a href="' + back + '">Back to sign in</a>';
+  }
+  if (!want || p.get("state") !== want) return fail("bad_state");
+  if (p.get("error")) return fail(p.get("error"));
+  var db = window.supabase && window.supabase.createClient("https://db.blktable.blk.jo", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzg0NzExNjYwLCJleHAiOjIxMDAwNzE2NjB9.jve2CB0Dt8dESno2dgVHu5kcLnmCE-fISi0TYT_prwc");
+  if (!db || !p.get("token_hash")) return fail("server");
+  db.auth.verifyOtp({ token_hash: p.get("token_hash"), type: "magiclink" }).then(function (r) {
+    if (r.error) return fail("used_token");
+    location.replace(back);
+  }, function () { fail("server"); });
+})();
+</script>
+</body>
+</html>

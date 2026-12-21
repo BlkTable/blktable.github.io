@@ -2088,6 +2088,8 @@
       <div class="login-card">
         <div class="brand-sub">Sign in to continue</div>
         <div class="field-group">
+          <button class="primary" id="krom-btn" type="button">Sign in with KROM+</button>
+          <div class="brand-sub" style="margin:12px 0 2px;">Franchise or no KROM+? Use your email</div>
           <input type="email" id="email" placeholder="Email" autocomplete="username">
           <input type="password" id="password" placeholder="Password" autocomplete="current-password">
           <button class="primary" id="login-btn">Sign in</button>
@@ -2534,6 +2536,7 @@
             </div>
             <div id="users-list" class="ja-list"></div>
             <div id="users-empty" class="empty" style="display:none;"><h2>No users yet</h2></div>
+            <div class="admin-section"><div class="section-title">KROM+ roles</div><div id="roles-mgr"></div></div>
             <div class="admin-section"><div class="section-title">Countries</div><div id="countries-mgr"></div></div>
           </div>
         </section>
@@ -4055,7 +4058,7 @@
     document.getElementById("share-modal").classList.add("open");
     Promise.all([
       db.from("profiles").select("id,email,full_name,role").order("created_at", { ascending: true }),
-      db.from("table_access").select("user_id,can_edit,can_manage,scope").eq("table_key", key)
+      db.from("table_access").select("user_id,can_edit,can_manage,scope").eq("table_key", key).is("source", null)
     ]).then(function (r) {
       var profs = ((r[0] && r[0].data) || []).filter(function (p) { return p.role !== "admin"; });
       var acc = {}; ((r[1] && r[1].data) || []).forEach(function (a) { acc[a.user_id] = a; });
@@ -4080,12 +4083,13 @@
     // The country limit is set per person in the Users panel, not here, so it is carried
     // across from the row being replaced rather than dropped.
     var rows = sharePicker.value().map(function (v) {
-      return { user_id: v.key, table_key: shareKey, can_edit: v.can_edit, can_manage: v.can_manage, scope: (shareAccess[v.key] && shareAccess[v.key].scope) || null };
+      return { user_id: v.key, table_key: shareKey, can_edit: v.can_edit, can_manage: v.can_manage, scope: (shareAccess[v.key] && shareAccess[v.key].scope) || null, source: null };
     });
     var msg = document.getElementById("share-msg"); msg.textContent = "Saving…";
-    db.from("table_access").delete().eq("table_key", shareKey).then(function (res) {
+    // Rows from a KROM+ role (source = 'krom') belong to the role sync: never removed here.
+    db.from("table_access").delete().eq("table_key", shareKey).is("source", null).then(function (res) {
       if (res.error) throw res.error;
-      if (rows.length) return db.from("table_access").insert(rows);
+      if (rows.length) return db.from("table_access").upsert(rows, { onConflict: "user_id,table_key" });
       return { error: null };
     }).then(function (r) {
       if (r && r.error) throw r.error;
@@ -4144,6 +4148,13 @@
       .catch(function () { loginBtn.disabled = false; loginMsg.textContent = "Something went wrong. Try again."; });
   }
   loginBtn.addEventListener("click", doLogin);
+  // KROM+ sign-in (company staff). krom.html finishes it; the state proves the answer is for this tab.
+  // shortcut: the "site" parameter name is ours until Anan confirms how krom.blk.jo/hr-sign-in takes a second site.
+  document.getElementById("krom-btn").addEventListener("click", function () {
+    var st = Array.from(crypto.getRandomValues(new Uint8Array(16)), function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+    sessionStorage.setItem("krom_state", st); sessionStorage.setItem("krom_return", location.pathname);
+    location.href = "https://krom.blk.jo/hr-sign-in?site=blktable.blk.jo&state=" + st;
+  });
   document.getElementById("password").addEventListener("keydown", function (e) {
     if (e.key === "Enter") doLogin();
   });
@@ -15580,6 +15591,56 @@
       (mism ? '<span class="brn-warn">name says ' + esc(mism) + "</span>" : "") +
       "</div>";
   }
+  // ---- KROM+ roles: what each KROM+ job role opens (role_access) --------------------
+  // Rows made from these are marked source = 'krom' and kept in line by krom_sync_access()
+  // at every KROM+ sign-in; a change here is applied to everyone with that role at once.
+  var KROM_ROLES = ["shop_leader", "asst_shop_leader", "mini_area_leader", "area_leader", "marketing", "operations",
+    "qc_officer", "trainer", "hr", "accounting", "supply_chain_ops", "supply_chain_manager", "ceo", "user_admin", "svc_projects", "barista"];
+  var KROM_SHOPS = { home: "their shop", shops: "their KROM+ shops", all: "all company shops" };
+  function resyncRole(role) {
+    return db.from("profiles").select("id").eq("krom_role", role).then(function (r) {
+      return Promise.all(((r && r.data) || []).map(function (p) { return db.rpc("krom_sync_access", { p_user: p.id }); }));
+    });
+  }
+  function renderRolesManager() {
+    var box = document.getElementById("roles-mgr"); if (!box) return;
+    db.from("role_access").select("krom_role,table_key,can_edit,can_manage,shops").order("krom_role").then(function (r) {
+      if (!r || r.error) { box.textContent = "Could not load KROM+ roles."; return; }
+      var tables = [{ key: "job_applications", name: builtinName("job_applications") }, { key: "casting", name: builtinName("casting") }]
+        .concat(customTables.map(function (t) { return { key: t.id, name: t.name }; }));
+      var opts = function (list) { return list.map(function (o) { return '<option value="' + esc(o[0]) + '">' + esc(o[1]) + "</option>"; }).join(""); };
+      box.innerHTML = '<p class="kid-n" style="margin:0 0 8px;">What each KROM+ job role opens for company staff who sign in with KROM+. Only company shops; franchise logins are not affected.</p>' +
+        (r.data.length ? r.data.map(function (a) {
+          return '<div class="brn-row" data-role="' + esc(a.krom_role) + '" data-key="' + esc(a.table_key) + '"><b style="min-width:150px;">' + esc(a.krom_role) + "</b>" +
+            "<span style=\"flex:1 1 200px;\">" + esc(keyName(a.table_key)) + "</span>" +
+            '<span class="kid-n">' + (a.can_manage ? "manage" : a.can_edit ? "edit" : "view") + " · " + esc(KROM_SHOPS[a.shops] || a.shops) + "</span>" +
+            '<button type="button" class="btn-del ra-del">Remove</button></div>';
+        }).join("") : '<div class="kid-n">No roles set: nobody gets anything from KROM+ yet.</div>') +
+        '<div class="brn-add" style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">' +
+          '<select id="ra-role">' + opts(KROM_ROLES.map(function (x) { return [x, x]; })) + "</select>" +
+          '<select id="ra-table" style="flex:1 1 200px;">' + opts(tables.map(function (t) { return [t.key, t.name]; })) + "</select>" +
+          '<select id="ra-level">' + opts([["view", "view"], ["edit", "edit"], ["manage", "manage"]]) + "</select>" +
+          '<select id="ra-shops">' + opts([["home", KROM_SHOPS.home], ["shops", KROM_SHOPS.shops], ["all", KROM_SHOPS.all]]) + "</select>" +
+          '<button type="button" class="btn-save" id="ra-add">＋ Add</button></div>';
+      [].slice.call(box.querySelectorAll(".ra-del")).forEach(function (b) {
+        b.addEventListener("click", function () {
+          var row = b.closest(".brn-row"), role = row.getAttribute("data-role");
+          db.from("role_access").delete().match({ krom_role: role, table_key: row.getAttribute("data-key") }).then(function (x) {
+            if (x.error) { window.alert("Could not remove: " + x.error.message); return; }
+            resyncRole(role).then(function () { renderRolesManager(); loadUsers(); });
+          });
+        });
+      });
+      document.getElementById("ra-add").addEventListener("click", function () {
+        var role = document.getElementById("ra-role").value, lvl = document.getElementById("ra-level").value;
+        db.from("role_access").upsert({ krom_role: role, table_key: document.getElementById("ra-table").value,
+          can_edit: lvl !== "view", can_manage: lvl === "manage", shops: document.getElementById("ra-shops").value }).then(function (x) {
+          if (x.error) { window.alert("Could not add: " + x.error.message); return; }
+          resyncRole(role).then(function () { renderRolesManager(); loadUsers(); });
+        });
+      });
+    });
+  }
   function renderCountriesManager() {
     var box = document.getElementById("countries-mgr"); if (!box) return;
     var g = branchesByCountry();
@@ -15717,8 +15778,8 @@
     var listEl = document.getElementById("users-list"), emptyEl = document.getElementById("users-empty");
     listEl.innerHTML = '<div style="color:var(--muted);padding:24px;text-align:center;">Loading…</div>';
     Promise.all([
-      db.from("profiles").select("id,email,role,created_at,full_name,avatar_path,can_create_tables").order("created_at", { ascending: true }),
-      db.from("table_access").select("user_id,table_key,can_edit,can_manage,scope"),
+      db.from("profiles").select("id,email,role,created_at,full_name,avatar_path,can_create_tables,krom_role,krom_employee_no").order("created_at", { ascending: true }),
+      db.from("table_access").select("user_id,table_key,can_edit,can_manage,scope,source"),
       // Which tables ask a branch question. Read once here rather than per row: the
       // branch limit is only offered where the database would actually apply it.
       db.from("app_fields").select("table_id").eq("type", "branch")
@@ -15726,12 +15787,16 @@
       var profs = (r[0] && r[0].data) || [], acc = (r[1] && r[1].data) || [];
       branchFieldTables = {};
       ((r[2] && r[2].data) || []).forEach(function (f) { if (f && f.table_id) branchFieldTables[f.table_id] = true; });
-      var byUser = {}; acc.forEach(function (a) { (byUser[a.user_id] = byUser[a.user_id] || []).push({ table_key: a.table_key, can_edit: a.can_edit, can_manage: a.can_manage, scope: a.scope }); });
+      var byUser = {}, byRole = {};
+      acc.forEach(function (a) { var m = a.source === "krom" ? byRole : byUser; (m[a.user_id] = m[a.user_id] || []).push({ table_key: a.table_key, can_edit: a.can_edit, can_manage: a.can_manage, scope: a.scope }); });
       if (!profs.length) { listEl.innerHTML = ""; emptyEl.style.display = "block"; return; }
       emptyEl.style.display = "none"; listEl.innerHTML = "";
       profs.forEach(function (p) {
         var access = byUser[p.id] || [];
-        var tnames = p.role === "admin" ? "All tables" : (access.map(function (a) { var sl = scopeLabel(a.scope); return keyName(a.table_key) + (a.can_manage ? " (manager)" : a.can_edit ? " (edit)" : "") + (sl ? " · " + sl : ""); }).join(", ") || "no tables");
+        var accLabel = function (a) { var sl = scopeLabel(a.scope); return keyName(a.table_key) + (a.can_manage ? " (manager)" : a.can_edit ? " (edit)" : "") + (sl ? " · " + sl : ""); };
+        var fromRole = (byRole[p.id] || []).map(accLabel);
+        var tnames = p.role === "admin" ? "All tables" : (access.map(accLabel).join(", ") || (fromRole.length ? "" : "no tables")) +
+          (fromRole.length ? (access.length ? " · " : "") + "from KROM+ " + (p.krom_role || "role") + ": " + fromRole.join(", ") : "");
         var me = p.id === myUserId;
         var display = p.full_name || p.email || "—";
         var row = document.createElement("div"); row.className = "ja-row";
@@ -15754,7 +15819,7 @@
     document.getElementById("u-name").value = user ? (user.full_name || "") : "";
     if (user && user.avatar_path) getThumbUrl(user.avatar_path).then(function (url) { if (url) { pv.style.background = "url(" + url + ") center/cover"; pv.textContent = ""; } });
     document.getElementById("u-title").textContent = user ? "Edit user" : "New user";
-    document.getElementById("u-sub").textContent = user ? "Change the login, the role, or what it opens." : "Create a login and choose what it opens.";
+    document.getElementById("u-sub").textContent = user ? (user.krom_role ? "Signs in with KROM+ (employee " + (user.krom_employee_no || "?") + ", " + user.krom_role + "). Tables from that role are set under KROM+ roles; add extra tables here." : "Change the login, the role, or what it opens.") : "Create a login and choose what it opens.";
     document.getElementById("u-email").value = user ? (user.email || "") : "";
     document.getElementById("u-pass").value = "";
     document.getElementById("u-pass").placeholder = user ? "New password (leave blank to keep)" : "Temporary password (min 8 chars)";
@@ -15867,7 +15932,7 @@
       (uPicker ? uPicker.value() : []).forEach(function (v) {
         access.push({ table_key: v.key, can_edit: v.can_edit, can_manage: v.can_manage, scope: scopeFrom(v) });
       });
-      if (!access.length) {
+      if (!access.length && !(editingUser && editingUser.krom_role)) {
         msg.textContent = "Pick at least one table for this reviewer.";
         if (uPicker) uPicker.focus();
         return;
@@ -15909,8 +15974,9 @@
       if (Object.keys(patch).length) chain = chain.then(function () { return db.functions.invoke("admin-users", { body: Object.assign({ action: "update", id: id }, patch) }).then(function (res) { var e = invokeErr(res); if (e) throw new Error(e); }); });
       chain = chain.then(function () { return db.from("profiles").update({ role: role }).eq("id", id).then(function (r) { if (r.error) throw r.error; }); });
       chain = chain.then(function () { return saveProfileExtras(id, name, uPhotoFile, canCreate); });
-      chain = chain.then(function () { return db.from("table_access").delete().eq("user_id", id).then(function (r) { if (r.error) throw r.error; }); });
-      if (role !== "admin" && access.length) chain = chain.then(function () { return db.from("table_access").insert(access.map(function (a) { return { user_id: id, table_key: a.table_key, can_edit: a.can_edit, can_manage: a.can_manage, scope: a.scope }; })).then(function (r) { if (r.error) throw r.error; }); });
+      // Only hand-given rows: rows from a KROM+ role (source = 'krom') belong to the role sync.
+      chain = chain.then(function () { return db.from("table_access").delete().eq("user_id", id).is("source", null).then(function (r) { if (r.error) throw r.error; }); });
+      if (role !== "admin" && access.length) chain = chain.then(function () { return db.from("table_access").upsert(access.map(function (a) { return { user_id: id, table_key: a.table_key, can_edit: a.can_edit, can_manage: a.can_manage, scope: a.scope, source: null }; }), { onConflict: "user_id,table_key" }).then(function (r) { if (r.error) throw r.error; }); });
       chain.then(function () {
         // Closing in silence reads as a dead button, so the button says it landed and the
         // modal follows a moment later.
@@ -16021,7 +16087,7 @@
     // Rendered from what is already loaded and then reloaded: the branch list arrives with
     // the tints at login, but this panel edits it, so it reads it fresh every time it is
     // opened rather than showing a copy another session may have moved on from.
-    if (id === "users") { loadUsers(); renderCountriesManager(); reloadBranches(); }
+    if (id === "users") { loadUsers(); renderRolesManager(); renderCountriesManager(); reloadBranches(); }
     // the Starred entry is a filter on Home, so it lights up only while that filter is on
     var st = document.getElementById("side-starred-nav");
     if (st) st.classList.toggle("active", id === "home" && homeStarredOnly);
