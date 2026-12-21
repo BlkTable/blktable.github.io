@@ -2088,8 +2088,11 @@
       <div class="login-card">
         <div class="brand-sub">Sign in to continue</div>
         <div class="field-group">
-          <button class="primary" id="krom-btn" type="button">Sign in with KROM+</button>
-          <div class="brand-sub" style="margin:12px 0 2px;">Franchise or no KROM+? Use your email</div>
+          <!-- KROM+ sign-in: hidden until the pilot; open the page with ?krom=1 to show it -->
+          <div id="krom-box" hidden>
+            <button class="primary" id="krom-btn" type="button">Sign in with KROM+</button>
+            <div class="brand-sub" style="margin:12px 0 2px;">Franchise or no KROM+? Use your email</div>
+          </div>
           <input type="email" id="email" placeholder="Email" autocomplete="username">
           <input type="password" id="password" placeholder="Password" autocomplete="current-password">
           <button class="primary" id="login-btn">Sign in</button>
@@ -4150,6 +4153,7 @@
   loginBtn.addEventListener("click", doLogin);
   // KROM+ sign-in (company staff). krom.html finishes it; the state proves the answer is for this tab.
   // shortcut: the "site" parameter name is ours until Anan confirms how krom.blk.jo/hr-sign-in takes a second site.
+  if (/[?&]krom=1/.test(location.search)) document.getElementById("krom-box").hidden = false;
   document.getElementById("krom-btn").addEventListener("click", function () {
     var st = Array.from(crypto.getRandomValues(new Uint8Array(16)), function (b) { return b.toString(16).padStart(2, "0"); }).join("");
     sessionStorage.setItem("krom_state", st); sessionStorage.setItem("krom_return", location.pathname);
