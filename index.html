@@ -15608,7 +15608,7 @@
   }
   function renderRolesManager() {
     var box = document.getElementById("roles-mgr"); if (!box) return;
-    db.from("role_access").select("krom_role,table_key,can_edit,can_manage,shops").order("krom_role").then(function (r) {
+    db.from("role_access").select("krom_role,table_key,can_edit,can_manage,shops,staff_fields_only").order("krom_role").then(function (r) {
       if (!r || r.error) { box.textContent = "Could not load KROM+ roles."; return; }
       var tables = [{ key: "job_applications", name: builtinName("job_applications") }, { key: "casting", name: builtinName("casting") }]
         .concat(customTables.map(function (t) { return { key: t.id, name: t.name }; }));
@@ -15617,13 +15617,13 @@
         (r.data.length ? r.data.map(function (a) {
           return '<div class="brn-row" data-role="' + esc(a.krom_role) + '" data-key="' + esc(a.table_key) + '"><b style="min-width:150px;">' + esc(a.krom_role) + "</b>" +
             "<span style=\"flex:1 1 200px;\">" + esc(keyName(a.table_key)) + "</span>" +
-            '<span class="kid-n">' + (a.can_manage ? "manage" : a.can_edit ? "edit" : "view") + " · " + esc(KROM_SHOPS[a.shops] || a.shops) + "</span>" +
+            '<span class="kid-n">' + (a.can_manage ? "manage" : a.can_edit ? (a.staff_fields_only ? "edit staff fields only" : "edit") : "view") + " · " + esc(KROM_SHOPS[a.shops] || a.shops) + "</span>" +
             '<button type="button" class="btn-del ra-del">Remove</button></div>';
         }).join("") : '<div class="kid-n">No roles set: nobody gets anything from KROM+ yet.</div>') +
         '<div class="brn-add" style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">' +
           '<select id="ra-role">' + opts(KROM_ROLES.map(function (x) { return [x, x]; })) + "</select>" +
           '<select id="ra-table" style="flex:1 1 200px;">' + opts(tables.map(function (t) { return [t.key, t.name]; })) + "</select>" +
-          '<select id="ra-level">' + opts([["view", "view"], ["edit", "edit"], ["manage", "manage"]]) + "</select>" +
+          '<select id="ra-level">' + opts([["view", "view"], ["staff", "edit staff fields only"], ["edit", "edit"], ["manage", "manage"]]) + "</select>" +
           '<select id="ra-shops">' + opts([["home", KROM_SHOPS.home], ["shops", KROM_SHOPS.shops], ["all", KROM_SHOPS.all]]) + "</select>" +
           '<button type="button" class="btn-save" id="ra-add">＋ Add</button></div>';
       [].slice.call(box.querySelectorAll(".ra-del")).forEach(function (b) {
@@ -15638,7 +15638,7 @@
       document.getElementById("ra-add").addEventListener("click", function () {
         var role = document.getElementById("ra-role").value, lvl = document.getElementById("ra-level").value;
         db.from("role_access").upsert({ krom_role: role, table_key: document.getElementById("ra-table").value,
-          can_edit: lvl !== "view", can_manage: lvl === "manage", shops: document.getElementById("ra-shops").value }).then(function (x) {
+          can_edit: lvl !== "view", can_manage: lvl === "manage", staff_fields_only: lvl === "staff", shops: document.getElementById("ra-shops").value }).then(function (x) {
           if (x.error) { window.alert("Could not add: " + x.error.message); return; }
           resyncRole(role).then(function () { renderRolesManager(); loadUsers(); });
         });
