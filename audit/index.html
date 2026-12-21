@@ -424,12 +424,21 @@ td.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
     g.innerHTML = "<h2>" + esc(title) + "</h2><p>" + body + "</p>";
   }
   function signIn() {
-    gate("Sign in", "Use your BLK Tables email and password.");
+    // KROM+ sign-in: hidden until the pilot; open the page with ?krom=1 to show it
+    var krom = /[?&]krom=1/.test(location.search);
+    gate("Sign in", krom ? "Company staff: sign in with KROM+. Franchise: use your BLK Tables email and password." : "Use your BLK Tables email and password.");
     $("#gate").insertAdjacentHTML("beforeend",
+      '<p' + (krom ? '' : ' hidden') + '><button class="btn" type="button" id="krom-btn">Sign in with KROM+</button></p>' +
       '<form id="signin" class="fields" style="padding:0;max-width:420px">' +
       '<div class="f full"><label for="si-email">Email</label><input id="si-email" type="email" autocomplete="username" required></div>' +
       '<div class="f full"><label for="si-pass">Password</label><input id="si-pass" type="password" autocomplete="current-password" required></div>' +
       '<div class="submit full"><button class="btn" type="submit">Sign in</button><span class="msg bad" id="si-msg" role="status"></span></div></form>');
+    // KROM+ sign-in: krom.html finishes it and comes back here (same as the main page's button).
+    $("#krom-btn").addEventListener("click", function () {
+      var st = Array.from(crypto.getRandomValues(new Uint8Array(16)), function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+      sessionStorage.setItem("krom_state", st); sessionStorage.setItem("krom_return", location.pathname);
+      location.href = "https://krom.blk.jo/hr-sign-in?site=blktable.blk.jo&state=" + st;
+    });
     $("#signin").addEventListener("submit", async function (e) {
       e.preventDefault();
       var r = await db.auth.signInWithPassword({ email: $("#si-email").value.trim(), password: $("#si-pass").value });
