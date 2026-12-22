@@ -2145,6 +2145,17 @@
   :root[data-theme="light"] .m-field.is-staff > .k::after { content: "Follow-up"; margin-inline-start: 8px; padding: 1px 8px; border-radius: 999px;
     background: #ffcda8; color: #7a3411; font-size: 11px; font-weight: 700; }
   :root[data-theme="light"] .m-field.locked .ed-locked { color: #111111; }
+
+  /* Two-column record view (2026-12-22) */
+  #modal .modal:has(.rec-cols) { max-width: 1000px; }
+  .rec-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .rec-col { min-width: 0; }
+  .rec-col .m-grid { grid-template-columns: 1fr; }
+  .rec-col-h { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #6a655c; margin: 0 0 10px; }
+  .rec-col-staff { background: #faf6ec; border: 1px solid #e6e1d3; border-radius: 16px; padding: 14px; }
+  :root[data-theme="light"] .rec-col-staff .m-field.is-staff { background: transparent; border: 0; padding: 0; }
+  :root[data-theme="light"] .rec-col-staff .m-field.is-staff > .k::after { content: none; }
+  @media (max-width: 720px) { .rec-cols { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -3164,6 +3175,16 @@
   //
   // The text is customCellText, the same rule the grid cell uses, so a locked answer and its
   // cell can never read differently.
+  // The record view in two columns (redesign 2026-12-22): the customer's answers on the left,
+  // the shop's follow-up (questions marked internal) on the right; stacked on a phone. A table
+  // with no follow-up questions keeps the one grid it always had. Every input keeps its own
+  // id, so saving, conditions and scores find it wherever it sits.
+  function recordColsHtml(main, staff) {
+    if (!staff) return '<div class="m-grid">' + main + "</div>";
+    if (!main) return '<div class="m-grid">' + staff + "</div>";
+    return '<div class="rec-cols"><section class="rec-col"><div class="rec-col-h">Customer</div><div class="m-grid">' + main +
+      '</div></section><section class="rec-col rec-col-staff"><div class="rec-col-h">Follow-up</div><div class="m-grid">' + staff + "</div></section></div>";
+  }
   function lockedAnswerHtml(f, d, why) {
     d = d || {};
     var v = d[f.id];
@@ -12746,7 +12767,7 @@
       });
     }
     if (!canEdit(currentCustom && currentCustom.table ? currentCustom.table.id : "")) {
-      var grid = "";
+      var grid = "", gridStaff = "";
       detailOrder(fields).forEach(function (f) {
         if (!showsOn(f, d)) return;
         // An upload question shows its own files under itself. They used to be skipped here
@@ -12759,14 +12780,15 @@
           return;
         }
         var sm = scoreMetaOf(f, qsMap[f.id], d);
-        grid += '<div class="m-field' + (f.type === "long_text" ? " full" : "") +
-          (sm ? " sc-" + sm.cls : "") + '"><div class="k">' +
+        var row = '<div class="m-field' + (f.type === "long_text" ? " full" : "") +
+          (sm ? " sc-" + sm.cls : "") + (f.internal ? " is-staff" : "") + '"><div class="k">' +
           esc(f.label) + (sm ? sm.chip : "") + '</div><div class="v">' + cellValueHtml(f, d, s) + "</div></div>";
+        if (f.internal) gridStaff += row; else grid += row;
       });
-      grid += importedBlockHtml(s.extra) + fpMeta(s);
+      var metaRo = importedBlockHtml(s.extra) + fpMeta(s);
       // the header already carries the number, the date and the shop
       body.innerHTML = scoreHead + alertBannerHtml(currentCustom && currentCustom.table, s) +
-        scoredKeyBlock + '<div class="m-grid">' + grid + "</div>" +
+        scoredKeyBlock + recordColsHtml(grid, gridStaff) + (metaRo ? '<div class="m-grid">' + metaRo + "</div>" : "") +
         '<div id="cd-kids"></div>' + moreLineHtml(d) + '<div class="chain" id="cd-chain"></div>' +
         '<div id="cd-notify"></div>';
       wireMoreLine(s, fields); wireLinkChips(); wireAlertBanner(s, fields); renderRecordNotify(s, fields);
@@ -12784,8 +12806,14 @@
     // is drawn read-only rather than left as an input the database would refuse on save.
     var limited = isFieldLimited(currentCustom.table.id);
     var fillable = limited ? branchFillableIds(fields) : null;
+    var gridStaff = "";
     var grid = detailOrder(fields).map(function (f) {
       if (!showsOn(f, d, true)) return "";      // a retired question this record never answered
+      var row = recordRowHtml(f);
+      if (f.internal && row) { gridStaff += row; return ""; }
+      return row;
+    }).join("");
+    function recordRowHtml(f) {
       var locked = limited && !fillable[f.id];
       // The branch a record is filed under drives access scoping, facet counts and alert
       // routing, so once set only an admin may change it. Everyone else sees it read-only;
@@ -12799,7 +12827,7 @@
       if (locked) return lockedAnswerHtml(f, d);
       if (brLock) return lockedAnswerHtml(f, d, "Only an admin can change the branch");
       return edFieldRowHtml(f, d, { scored: qsMap[f.id], fields: fields });
-    }).join("");
+    }
     var meta = importedBlockHtml(s.extra) + fpMeta(s);
     // The children are listed for anyone who can open the record; only a manager gets the
     // link block, which is the permission record_share_token enforces anyway.
@@ -12822,7 +12850,7 @@
       // the total as it stands, updated as answers change, so a correction's effect on the
       // score is visible without waiting for the save to come back
       (sd ? '<div class="sc-live" id="ed-live-score"></div>' : "") +
-      '<div class="m-grid">' + grid + "</div>" +
+      recordColsHtml(grid, gridStaff) +
       moreLineHtml(d) +
       '<div class="m-sub" style="margin-top:14px;">Details</div><div class="m-grid">' + meta + '</div><div class="chain" id="cd-chain"></div>' +
       '<div id="cd-notify"></div>';
@@ -12871,7 +12899,7 @@
     // branch list follows the country and there may be no conditional and no score to have
     // wired this up. Without it the shops narrow when the record opens and never again.
     if (sd || fields.some(function (f) { return f.show_if && f.show_if.field; }) || needsBranchScope(fields)) {
-      var mgrid = body.querySelector(".m-grid");
+      var mgrid = body.querySelector(".rec-cols") || body.querySelector(".m-grid");
       if (mgrid) ["change", "input"].forEach(function (ev) {
         mgrid.addEventListener(ev, applyEdConds, true);
         mgrid.addEventListener(ev, applyEdScores, true);
