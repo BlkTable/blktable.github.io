@@ -2138,6 +2138,13 @@
   :root[data-theme="light"] .home-card:hover { border-color: #111111; }
   :root[data-theme="light"] .modal { border-radius: 16px; border: 1px solid #e6e1d3; }
   :root[data-theme="light"] .rec-actions { border-radius: 12px; border-color: #e6e1d3; }
+
+  /* Redesign step 3 (2026-12-22): in a record, the staff follow-up questions sit on cream with
+     a "Follow-up" tag, so the customer's answers and the shop's part read apart at a glance. */
+  :root[data-theme="light"] .m-field.is-staff { background: #faf6ec; border: 1px solid #e6e1d3; border-radius: 12px; padding: 10px 12px; }
+  :root[data-theme="light"] .m-field.is-staff > .k::after { content: "Follow-up"; margin-inline-start: 8px; padding: 1px 8px; border-radius: 999px;
+    background: #ffcda8; color: #7a3411; font-size: 11px; font-weight: 700; }
+  :root[data-theme="light"] .m-field.locked .ed-locked { color: #111111; }
 </style>
 </head>
 <body>
@@ -6139,7 +6146,7 @@
     // which is why the question goes in too.
     var sm = scoreMetaOf(f, opts.scored, opts.answers || d);
     return edRow(label, inner, f.type === "long_text", gated ? "cond-" + f.id : null, hide, mustAnswer,
-                 sm ? sm.chipEditor : "", sm ? "sc-" + sm.editorCls : "");
+                 sm ? sm.chipEditor : "", (sm ? "sc-" + sm.editorCls : "") + (f.internal ? " is-staff" : ""));
   }
 
   // Phone editor with the full country/flag picker
