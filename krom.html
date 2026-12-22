@@ -5,16 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>Signing in - BLK Tables</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap">
 <style>
-  body { font-family: system-ui, sans-serif; background: #111; color: #eee; display: grid; place-items: center; min-height: 100vh; margin: 0; }
-  main { max-width: 420px; padding: 24px; text-align: center; }
-  a { color: #fff; }
+  body { font-family: "Geist", "IBM Plex Sans Arabic", system-ui, sans-serif; background: #f0ece2; color: #111; display: grid; place-items: center; min-height: 100vh; margin: 0; }
+  main { max-width: 420px; padding: 28px 24px; text-align: center; background: #fff; border: 1px solid #e6e1d3; border-radius: 16px; margin: 16px; }
+  main img { height: 40px; width: auto; filter: invert(1); }
+  h1 { font-size: 20px; } p { color: #6a655c; line-height: 1.5; }
+  a { color: #111; font-weight: 600; }
 </style>
 </head>
 <body>
 <!-- Finishes a KROM+ sign-in (plans/krom-signin.md): the krom-signin function sends the person here with a
      one-time code and the state in the # part. The code becomes a normal session, then back to the page they came from. -->
-<main><h1 id="t">Signing you in…</h1><p id="m"></p></main>
+<main><img src="assets/blk-logo.svg" alt="BLK"><h1 id="t">Signing you in…</h1><p id="m"></p></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.3" integrity="sha384-l8ah+VgaWtk1mvOe9VC+OirC6qHFF4yH7l7mKRidV9MSti3E9F463bMp6ZVN4kuC" crossorigin="anonymous"></script>
 <script>
 (function () {

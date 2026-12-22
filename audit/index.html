@@ -6,7 +6,7 @@
 <title>Store Audit · BLK Tables</title>
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap">
 <style>
 :root{
   color-scheme:light;
@@ -27,6 +27,22 @@
   --accent:#c98f55;--accent-ink:#17150f;
   --pass:#6cc58c;--pass-bg:#1b3325;--part:#e3a940;--part-bg:#3a2c12;--fail:#ef7b6f;--fail-bg:#3d1c19;--na:#a39e93;--na-bg:#2c2a25;
 }}
+/* BLK Internal Apps design system (redesign 2026-12-22): light only, sand ground, ink, Geist.
+   Pass / Partial / Fail keep their meaning: lime done, peach waiting, red only for a fail. */
+:root,:root{
+  color-scheme:light;
+  --ink:#111111;--ink2:#6a655c;--ink3:#9a9488;
+  --ground:#f0ece2;--surface:#ffffff;--line:#e6e1d3;--sunk:#faf6ec;
+  --accent:#111111;--accent-ink:#ffffff;
+  --pass:#3f5208;--pass-bg:#eaf7b5;
+  --part:#7a3411;--part-bg:#ffe3cc;
+  --fail:#8a1c1c;--fail-bg:#ffd4d4;
+  --na:#6a655c;--na-bg:#ece7da;
+  --sans:"Geist","IBM Plex Sans Arabic",system-ui,sans-serif;
+  --mono:"Geist Mono",ui-monospace,Menlo,monospace;
+}
+.brand img{height:26px;width:auto;display:block;filter:invert(1);align-self:center}
+
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--ground);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.45;padding-inline:16px;padding-block:env(safe-area-inset-top,0px) 64px}
@@ -225,7 +241,7 @@ td.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
 <body>
 <div class="wrap">
   <div class="bar">
-    <div class="brand"><b>BLK</b><span>Store Audit</span></div>
+    <div class="brand"><img src="../assets/blk-logo.svg" alt="BLK"><span>Store Audit</span></div>
     <div class="scorebox" id="scorebox" hidden>
       <div class="score"><span id="score">--</span><small>/100</small></div>
       <span id="grade" class="pill g-none">--</span>

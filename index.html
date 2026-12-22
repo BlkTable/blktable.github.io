@@ -25,14 +25,14 @@
     var saved = null;
     try { saved = localStorage.getItem(THEME_KEY); } catch (e) {}
     if (saved !== "light" && saved !== "dark") saved = null;
-    document.documentElement.setAttribute("data-theme", saved || preferred());
+    document.documentElement.setAttribute("data-theme", "light"); // BLK design system: light only (redesign 2026-12-22)
     // Until somebody presses the switch the device is in charge, so a phone crossing into
     // its own night mode takes the app with it while it is open.
     try {
       window.matchMedia("(prefers-color-scheme: light)").addEventListener("change", function (e) {
         var chosen = null;
         try { chosen = localStorage.getItem(THEME_KEY); } catch (err) {}
-        if (chosen !== "light" && chosen !== "dark") {
+        if (false) {
           document.documentElement.setAttribute("data-theme", e.matches ? "light" : "dark");
         }
       });
@@ -50,7 +50,7 @@
      the system stack below renders immediately and is replaced when Inter arrives. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
 <style>
   :root {
     /* Airtable's shell is near-black and flat: a handful of greys separated by
@@ -229,6 +229,39 @@
     --scrim: rgba(20,24,32,0.38);
     --selection: rgba(22,104,220,0.25);
   }
+
+  /* ---------- BLK Internal Apps design system (redesign 2026-12-22) ----------
+     The owner's design system (the KROM+ language): sand ground, white cards with a 1px
+     rule and no shadow, ink text, black primary buttons, Geist + IBM Plex Sans Arabic.
+     Accents each mean one thing: lime done, fire attention, peach waiting; red only late. */
+  :root[data-theme="light"] {
+    --font-ui: "Geist", "IBM Plex Sans Arabic", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --bg: #f0ece2; --bg-2: #ffffff; --bg-top: #ffffff; --card: #ffffff; --bg-3: #faf6ec;
+    --text: #111111; --muted: #6a655c; --placeholder: #9a9488;
+    --silver: #111111; --silver-hi: #111111; --silver-lo: #3d3a35;
+    --line: #e6e1d3; --line-2: #d9d3c3;
+    --field-bg: #ffffff; --field-border: #e6e1d3;
+    --accent: #111111; --accent-hi: #000000; --accent-ink: #ffffff;
+    --accent-grad: #111111; --accent-soft-ink: #111111;
+    --pink: #b4431a; --pink-hi: #8f3414; --pink-soft: rgba(255,122,61,0.16);
+    --danger: #b42318; --gold: #7a3411; --gold-ink: #7a3411; --ok: #3f5208;
+    --sunken: #faf6ec; --row-hover-solid: #faf6ec; --star-off: #d9d3c3;
+    --hl: none; --hl-btn: none;
+    --ring: 0 0 0 3px rgba(17,17,17,0.18);
+    --shadow-pop: 0 0 0 1px #e6e1d3, 0 12px 32px -12px rgba(17,17,17,0.18);
+    --scrim: rgba(17,17,17,0.32);
+    --selection: rgba(216,242,94,0.55);
+    --r-s: 8px; --r-m: 12px;
+  }
+  :root[data-theme="light"] .card { border-radius: 16px; box-shadow: none; }
+  :root[data-theme="light"] button.primary { border-radius: 12px; min-height: 44px; }
+  :root[data-theme="light"] input:focus { border-color: #111111; box-shadow: var(--ring); }
+  #theme-toggle { display: none !important; }
+  /* Sign-in: KROM+ is the main way in for company staff; email is the quieter franchise route. */
+  #krom-btn { width: 100%; }
+  :root[data-theme="light"] #login-btn { background: #ffffff; color: #111111; border: 1px solid #e6e1d3; }
+  :root[data-theme="light"] #login-btn:hover { background: #faf6ec; }
 
   * { box-sizing: border-box; }
   html, body {
