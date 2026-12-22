@@ -7,7 +7,7 @@
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
 <style>
   :root {
     --bg: #08090c;
@@ -39,6 +39,26 @@
     --shadow-pop: 0 0 0 1px rgba(255,255,255,0.07), 0 18px 40px -10px rgba(0,0,0,0.65), 0 4px 10px rgba(0,0,0,0.35);
     --accent-grad: linear-gradient(180deg, #4a8ff8 0%, #3b82f6 55%, #3374e0 100%);
   }
+  /* ---------- BLK Internal Apps design system (redesign 2026-12-22) ----------
+     Sand ground, white cards with a 1px rule and no shadow, ink text, black primary button,
+     Geist + IBM Plex Sans Arabic. The questions and wording are untouched: only the look. */
+  :root {
+    --bg: #f0ece2; --bg-2: #ffffff; --bg-top: #ffffff; --card: #ffffff; --bg-3: #faf6ec;
+    --text: #111111; --muted: #6a655c;
+    --silver: #111111; --silver-hi: #111111; --silver-lo: #3d3a35;
+    --line: #e6e1d3; --line-2: #d9d3c3;
+    --field-bg: #ffffff; --field-border: #e6e1d3;
+    --accent: #111111; --accent-hi: #000000; --pink: #b4431a;
+    --danger: #b42318; --gold: #7a3411; --ok: #3f5208;
+    --hl: none; --ring: 0 0 0 3px rgba(17,17,17,0.18);
+    --shadow-pop: 0 0 0 1px #e6e1d3, 0 12px 32px -12px rgba(17,17,17,0.18);
+    --accent-grad: #111111;
+  }
+  html, body { font-family: "Geist", "IBM Plex Sans Arabic", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif !important; }
+  ::placeholder { color: #9a9488 !important; }
+  .brand-logo { filter: invert(1); }
+  .intro { background: #faf6ec !important; }
+
   * { box-sizing: border-box; }
   html, body {
     margin: 0; padding: 0; min-height: 100%;
