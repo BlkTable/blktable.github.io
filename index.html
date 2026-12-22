@@ -2221,6 +2221,88 @@
   :root[data-theme="light"] .home-card:hover { transform: translateY(-2px); box-shadow: 0 0 0 3px rgba(200,255,0,0.45), 0 14px 28px -18px rgba(10,10,10,0.35); }
   :root[data-theme="light"] .section-title::before { content: ""; display: inline-block; width: 8px; height: 8px; background: #c8ff00; border: 1px solid #0a0a0a; margin-inline-end: 8px; vertical-align: 0; }
   @media (prefers-reduced-motion: reduce) { :root[data-theme="light"] .home-card:hover { transform: none; } }
+
+  /* ---------- BLK brand look (owner 2026-12-22: "use our colours, more futuristic, every little detail") ----------
+     Light, tinted with the KROM+ colours at full strength: lime #d8f25e, fire #ff7a3d, pink #ffd8e5,
+     peach #ffcda8, ink #111. White surfaces with a crisp ink outline and a hard offset shadow.
+     Meanings stay: lime done/you, fire waiting/attention, pink the customer's side, red only late.
+     Scoped to #app and the dialogs, so the sign-in page stays exactly as it is. */
+  :root[data-theme="light"] {
+    --brand-lime: #d8f25e; --brand-fire: #ff7a3d; --brand-pink: #ffd8e5; --brand-peach: #ffcda8; --ink: #111111;
+  }
+  :root[data-theme="light"] body {
+    background:
+      radial-gradient(1100px 600px at -10% -10%, rgba(216,242,94,0.42), transparent 60%),
+      radial-gradient(900px 520px at 110% -5%, rgba(255,122,61,0.20), transparent 60%),
+      radial-gradient(900px 700px at 105% 110%, rgba(255,216,229,0.75), transparent 60%),
+      #f7f7f2;
+    background-attachment: fixed; }
+  :root[data-theme="light"] #app .topbar { background: rgba(255,255,255,0.72); -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5); border-bottom: 1.5px solid #111111; }
+  :root[data-theme="light"] #app .sidebar { background: rgba(255,255,255,0.55); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-right: 1.5px solid #111111; color: #111111; }
+  :root[data-theme="light"] #app .sidebar .side-item { color: #111111; }
+  :root[data-theme="light"] #app .sidebar .side-item:hover { background: rgba(216,242,94,0.45); color: #111111; }
+  :root[data-theme="light"] #app .sidebar .side-item.active { background: #111111; color: #d8f25e; box-shadow: 3px 3px 0 #ff7a3d; }
+  :root[data-theme="light"] #app .sidebar .side-item.active .side-label, :root[data-theme="light"] #app .sidebar .side-item.active .side-gear { color: #d8f25e; }
+  :root[data-theme="light"] #app .sidebar .side-cat, :root[data-theme="light"] #app .sidebar .side-ws-new,
+  :root[data-theme="light"] #app .sidebar .side-item.side-ws .side-label, :root[data-theme="light"] #app .sidebar .side-gear { color: #555149; }
+  :root[data-theme="light"] #app .sidebar .side-foot { border-top: 1.5px solid #111111; }
+  :root[data-theme="light"] #app .sidebar .side-foot .side-item { color: #111111; }
+
+  /* surfaces: white, ink outline, hard offset shadow */
+  :root[data-theme="light"] #app .card, :root[data-theme="light"] #app .home-card, :root[data-theme="light"] #app .grid-wrap,
+  :root[data-theme="light"] .modal-overlay .modal {
+    background: #ffffff; border: 1.5px solid #111111; box-shadow: 5px 5px 0 #111111; }
+  :root[data-theme="light"] .modal-overlay .modal { box-shadow: 8px 8px 0 #111111; }
+  :root[data-theme="light"] #app .home-card:hover { background: #d8f25e; transform: translate(-2px, -2px); box-shadow: 7px 7px 0 #111111; }
+  :root[data-theme="light"] #app .section-title::before { background: #ff7a3d; border-color: #111111; }
+  :root[data-theme="light"] #app .ja-title, :root[data-theme="light"] .modal-overlay .m-name { letter-spacing: -0.04em; }
+
+  /* tables: ink header bar, fire edge on the row under the mouse */
+  :root[data-theme="light"] #app table.grid thead th, :root[data-theme="light"] #app table.grid thead th.pin, :root[data-theme="light"] #app table.grid thead th.rowno {
+    background: #111111; color: #ffffff; border-bottom: 0; }
+  :root[data-theme="light"] #app table.grid thead th:hover { color: #d8f25e; }
+  :root[data-theme="light"] #app table.grid thead th .sort { color: #d8f25e; }
+  :root[data-theme="light"] #app table.grid tbody tr:hover td { background: #fff3ea; }
+  :root[data-theme="light"] #app table.grid tbody tr:hover td:first-child { box-shadow: inset 4px 0 0 #ff7a3d; }
+
+  /* buttons: lime, ink text, ink outline, press-in */
+  :root[data-theme="light"] #app button.primary, :root[data-theme="light"] .modal-overlay button.primary,
+  :root[data-theme="light"] #app .btn-save, :root[data-theme="light"] .modal-overlay .btn-save {
+    background: #d8f25e; color: #111111; border: 1.5px solid #111111; border-radius: 12px; box-shadow: 3px 3px 0 #111111; font-weight: 700;
+    transition: transform .08s ease, box-shadow .08s ease; }
+  :root[data-theme="light"] #app button.primary:hover, :root[data-theme="light"] .modal-overlay button.primary:hover,
+  :root[data-theme="light"] #app .btn-save:hover, :root[data-theme="light"] .modal-overlay .btn-save:hover { background: #d8f25e; transform: translate(-1px, -1px); box-shadow: 4px 4px 0 #111111; }
+  :root[data-theme="light"] #app button.primary:active, :root[data-theme="light"] .modal-overlay button.primary:active,
+  :root[data-theme="light"] #app .btn-save:active, :root[data-theme="light"] .modal-overlay .btn-save:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #111111; }
+  :root[data-theme="light"] #app .btn-del, :root[data-theme="light"] .modal-overlay .btn-del { background: #ffd8e5; color: #111111; border: 1.5px solid #111111; border-radius: 12px; }
+  :root[data-theme="light"] #app .seg, :root[data-theme="light"] .modal-overlay .seg { border: 1.5px solid #111111; border-radius: 12px; background: #ffffff; }
+  :root[data-theme="light"] #app .seg button.active, :root[data-theme="light"] .modal-overlay .seg button.active { background: #111111; color: #d8f25e; }
+
+  /* fields: ink outline, lime focus */
+  :root[data-theme="light"] #app input:not([type=checkbox]):not([type=radio]), :root[data-theme="light"] #app select, :root[data-theme="light"] #app textarea,
+  :root[data-theme="light"] .modal-overlay input:not([type=checkbox]):not([type=radio]), :root[data-theme="light"] .modal-overlay select, :root[data-theme="light"] .modal-overlay textarea {
+    border-color: #111111; }
+  :root[data-theme="light"] #app input:focus, :root[data-theme="light"] #app select:focus, :root[data-theme="light"] #app textarea:focus,
+  :root[data-theme="light"] .modal-overlay input:focus, :root[data-theme="light"] .modal-overlay select:focus, :root[data-theme="light"] .modal-overlay textarea:focus {
+    border-color: #111111; box-shadow: 0 0 0 3px #d8f25e; outline: none; }
+  :root[data-theme="light"] input[type=checkbox], :root[data-theme="light"] input[type=radio] { accent-color: #111111; }
+
+  /* status: lime done, fire waiting, red late, pink the customer's side */
+  :root[data-theme="light"] .pill.good, :root[data-theme="light"] .score-pill.good, :root[data-theme="light"] .scorechip.good { --chip-dark: #111111; --chip-light: #d8f25e; }
+  :root[data-theme="light"] .score-pill.ok, :root[data-theme="light"] .scorechip.ok { --chip-dark: #111111; --chip-light: #ecf8b0; }
+  :root[data-theme="light"] .pill.warn, :root[data-theme="light"] .score-pill.warn, :root[data-theme="light"] .scorechip.warn { --chip-dark: #111111; --chip-light: #ff7a3d; }
+  :root[data-theme="light"] .pill.bad, :root[data-theme="light"] .score-pill.bad, :root[data-theme="light"] .scorechip.bad { --chip-dark: #ffffff; --chip-light: #e11d48; }
+  :root[data-theme="light"] .pill.good, :root[data-theme="light"] .pill.warn, :root[data-theme="light"] .pill.bad { border: 1.5px solid #111111; }
+
+  /* the record: customer on pink, follow-up on peach with a fire dot */
+  :root[data-theme="light"] .modal-overlay .rec-col:not(.rec-col-staff) .rec-col-h { display: inline-block; background: #ffd8e5; color: #111111; border: 1.5px solid #111111; border-radius: 999px; padding: 3px 10px; }
+  :root[data-theme="light"] .modal-overlay .rec-col-staff { background: #fff3ea; border: 1.5px solid #111111; box-shadow: 4px 4px 0 #ff7a3d; }
+  :root[data-theme="light"] .modal-overlay .rec-col-staff .rec-col-h::before { background: #ff7a3d; }
+  :root[data-theme="light"] .modal-overlay .m-field.is-staff > .k::after { background: #ff7a3d; color: #111111; }
+  :root[data-theme="light"] .modal-overlay .modal-close { border: 1.5px solid #111111; color: #111111; background: #ffffff; }
+  :root[data-theme="light"] .modal-overlay .modal-close:hover { background: #d8f25e; }
+  @media (prefers-reduced-motion: reduce) {
+    :root[data-theme="light"] #app .home-card:hover, :root[data-theme="light"] #app button.primary:hover, :root[data-theme="light"] #app .btn-save:hover { transform: none; } }
 </style>
 </head>
 <body>
