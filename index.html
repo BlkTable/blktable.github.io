@@ -2111,6 +2111,33 @@
     .modal-overlay.open .modal, .cal { animation: none; }
     button, .side-item, table.grid td { transition: none !important; }
   }
+
+  /* ---------- Redesign step 2 (2026-12-22): inside screens, after the mockup ----------
+     Status colours mean one thing each: lime done, peach waiting, red only late or failed.
+     The active side item is ink with white text; tables sit in a white card with cream headers. */
+  :root[data-theme="light"] .pill.good, :root[data-theme="light"] .score-pill.good, :root[data-theme="light"] .scorechip.good { --chip-dark: #26310a; --chip-light: #d8f25e; }
+  :root[data-theme="light"] .score-pill.ok, :root[data-theme="light"] .scorechip.ok { --chip-dark: #3f5208; --chip-light: #eaf7b5; }
+  :root[data-theme="light"] .pill.warn, :root[data-theme="light"] .score-pill.warn, :root[data-theme="light"] .scorechip.warn { --chip-dark: #7a3411; --chip-light: #ffcda8; }
+  :root[data-theme="light"] .pill.bad, :root[data-theme="light"] .score-pill.bad, :root[data-theme="light"] .scorechip.bad { --chip-dark: #8a1c1c; --chip-light: #ffd4d4; }
+  :root[data-theme="light"] .pill, :root[data-theme="light"] .score-pill, :root[data-theme="light"] .scorechip { font-weight: 700; }
+
+  :root[data-theme="light"] .topbar { background: #ffffff; border-bottom: 1px solid #e6e1d3; }
+  :root[data-theme="light"] .sidebar { background: #ffffff; border-right: 1px solid #e6e1d3; }
+  :root[data-theme="light"] .side-item { min-height: 40px; border-radius: 12px; }
+  :root[data-theme="light"] .side-item:hover { background: #faf6ec; }
+  :root[data-theme="light"] .side-item.active { background: #111111; color: #ffffff; }
+  :root[data-theme="light"] .side-item.active .side-label, :root[data-theme="light"] .side-item.active .side-gear { color: #ffffff; }
+
+  :root[data-theme="light"] .grid-wrap { border: 1px solid #e6e1d3; border-radius: 16px; background: #ffffff; }
+  :root[data-theme="light"] table.grid thead th, :root[data-theme="light"] table.grid thead th.pin, :root[data-theme="light"] table.grid thead th.rowno {
+    background: #faf6ec; color: #6a655c; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+  :root[data-theme="light"] table.grid th, :root[data-theme="light"] table.grid td { border-bottom-color: #e6e1d3; }
+  :root[data-theme="light"] table.grid tbody tr:hover td { background: #faf6ec; }
+
+  :root[data-theme="light"] .home-card { border-radius: 16px; border-color: #e6e1d3; }
+  :root[data-theme="light"] .home-card:hover { border-color: #111111; }
+  :root[data-theme="light"] .modal { border-radius: 16px; border: 1px solid #e6e1d3; }
+  :root[data-theme="light"] .rec-actions { border-radius: 12px; border-color: #e6e1d3; }
 </style>
 </head>
 <body>
