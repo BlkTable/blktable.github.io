@@ -242,6 +242,22 @@ td.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
   --pass:#0a0a0a;--pass-bg:#c8ff00;--part:#0a0a0a;--part-bg:#ffb020;--fail:#ffffff;--fail-bg:#e11d48;--na:#374151;--na-bg:#e5e7eb}
 body{background-color:#f2f3f5;background-image:radial-gradient(rgba(10,10,10,0.07) 1px,transparent 1px);background-size:18px 18px}
 .bar{background:rgba(242,243,245,0.85);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+
+/* BLK brand look (owner 2026-12-22): KROM+ colours, ink outlines, hard offset shadows. Pass lime, Partial fire, Fail red. */
+:root{--pass:#111111;--pass-bg:#d8f25e;--part:#111111;--part-bg:#ff7a3d;--fail:#ffffff;--fail-bg:#e11d48;--line:#111111}
+body{background:radial-gradient(900px 520px at -10% -10%,rgba(216,242,94,.45),transparent 60%),radial-gradient(700px 460px at 110% 0%,rgba(255,122,61,.2),transparent 60%),radial-gradient(800px 640px at 100% 110%,rgba(255,216,229,.8),transparent 60%),#f7f7f2;background-attachment:fixed}
+.bar{background:rgba(255,255,255,.72);border-bottom:1.5px solid #111}
+.card{background:#fff;border:1.5px solid #111;border-radius:16px;box-shadow:5px 5px 0 #111}
+.btn{background:#d8f25e;color:#111;border:1.5px solid #111;border-radius:12px;box-shadow:3px 3px 0 #111;font-weight:700}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 #111}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #111}
+.rate button{border:1.5px solid #111;border-radius:10px;color:#111}
+.seg{border:1.5px solid #111}
+input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px #d8f25e;outline:none}
+/* the sign-in box stays as it was (owner: keep the sign-in page as is) */
+#gate{box-shadow:none;border:1px solid #e5e7eb}
+#gate .btn{background:#0a0a0a;color:#fff;border:0;box-shadow:none;transform:none}
+#gate input{border:1px solid #e5e7eb}
 </style>
 </head>
 <body>

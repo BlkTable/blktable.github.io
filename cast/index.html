@@ -161,6 +161,24 @@
   html, body, .wrap { background-color: #f2f3f5 !important; background-image: radial-gradient(rgba(10,10,10,0.07) 1px, transparent 1px) !important; background-size: 18px 18px !important; }
   .intro { background: #f6f7f9 !important; }
   input:focus, select:focus, textarea:focus { border-color: #0a0a0a !important; box-shadow: 0 0 0 3px rgba(200,255,0,0.55) !important; }
+
+  /* BLK brand look (owner 2026-12-22): KROM+ colours at full strength, ink outlines, hard offset shadows.
+     Questions and wording untouched. */
+  html, body, .wrap {
+    background:
+      radial-gradient(900px 520px at -10% -10%, rgba(216,242,94,0.45), transparent 60%),
+      radial-gradient(700px 460px at 110% 0%, rgba(255,122,61,0.20), transparent 60%),
+      radial-gradient(800px 640px at 100% 110%, rgba(255,216,229,0.8), transparent 60%),
+      #f7f7f2 !important;
+    background-attachment: fixed !important; }
+  .card { background: #ffffff !important; border: 1.5px solid #111111 !important; box-shadow: 6px 6px 0 #111111 !important; border-radius: 16px !important; }
+  .card input:not([type=checkbox]):not([type=radio]), .card select, .card textarea { border-color: #111111 !important; }
+  .card input:focus, .card select:focus, .card textarea:focus { border-color: #111111 !important; box-shadow: 0 0 0 3px #d8f25e !important; outline: none !important; }
+  .submit { background: #d8f25e !important; color: #111111 !important; border: 1.5px solid #111111 !important; border-radius: 12px !important;
+    box-shadow: 3px 3px 0 #111111 !important; font-weight: 800 !important; transition: transform .08s ease, box-shadow .08s ease; }
+  .submit:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 #111111 !important; }
+  .submit:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #111111 !important; }
+  input[type=checkbox], input[type=radio] { accent-color: #111111; }
 </style>
 </head>
 <body>
