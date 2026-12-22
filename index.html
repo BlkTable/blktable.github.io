@@ -2199,6 +2199,28 @@
   .rec-col-staff .rec-col-h::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 999px; background: #ffb020; margin-inline-end: 6px; vertical-align: 1px; }
   :root[data-theme="light"] #login-btn { border-color: #e5e7eb; }
   :root[data-theme="light"] #login-btn:hover { background: #f6f7f9; }
+
+  /* ---------- Sharp look 2 (2026-12-22): black side menu, live details. Sign-in page untouched. ---------- */
+  :root[data-theme="light"] .sidebar { background: #0a0a0a; border-right: 1px solid #0a0a0a; color: #e5e7eb; }
+  :root[data-theme="light"] .sidebar .side-item { color: #d1d5db; }
+  :root[data-theme="light"] .sidebar .side-item:hover { background: #1a1a1a; color: #ffffff; }
+  :root[data-theme="light"] .sidebar .side-item.active { background: #c8ff00; color: #0a0a0a; box-shadow: none; }
+  :root[data-theme="light"] .sidebar .side-item.active .side-label, :root[data-theme="light"] .sidebar .side-item.active .side-gear { color: #0a0a0a; }
+  :root[data-theme="light"] .sidebar .side-cat, :root[data-theme="light"] .sidebar .side-ws-new,
+  :root[data-theme="light"] .sidebar .side-item.side-ws .side-label { color: #8b9099; }
+  :root[data-theme="light"] .sidebar .side-gear { color: #8b9099; }
+  :root[data-theme="light"] .sidebar .side-gear:hover { color: #ffffff; background: #262626; }
+  :root[data-theme="light"] .sidebar .side-foot { border-top-color: #262626; }
+  :root[data-theme="light"] .sidebar .side-foot .side-item { color: #9ca3af; }
+  :root[data-theme="light"] .sidebar svg { stroke: currentColor; }
+
+  :root[data-theme="light"] .pill.good::before, :root[data-theme="light"] .pill.warn::before, :root[data-theme="light"] .pill.bad::before {
+    content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 999px; background: currentColor; margin-inline-end: 6px; vertical-align: 1px; }
+  :root[data-theme="light"] table.grid tbody tr:hover td:first-child { box-shadow: inset 3px 0 0 #c8ff00; }
+  :root[data-theme="light"] .home-card, :root[data-theme="light"] .card { transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
+  :root[data-theme="light"] .home-card:hover { transform: translateY(-2px); box-shadow: 0 0 0 3px rgba(200,255,0,0.45), 0 14px 28px -18px rgba(10,10,10,0.35); }
+  :root[data-theme="light"] .section-title::before { content: ""; display: inline-block; width: 8px; height: 8px; background: #c8ff00; border: 1px solid #0a0a0a; margin-inline-end: 8px; vertical-align: 0; }
+  @media (prefers-reduced-motion: reduce) { :root[data-theme="light"] .home-card:hover { transform: none; } }
 </style>
 </head>
 <body>
