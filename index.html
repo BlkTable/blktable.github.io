@@ -2156,6 +2156,49 @@
   :root[data-theme="light"] .rec-col-staff .m-field.is-staff { background: transparent; border: 0; padding: 0; }
   :root[data-theme="light"] .rec-col-staff .m-field.is-staff > .k::after { content: none; }
   @media (max-width: 720px) { .rec-cols { grid-template-columns: 1fr; } }
+
+  /* ---------- Sharp look (owner 2026-12-22: "more futuristic, sharper colours") ----------
+     Cool near-white ground with a faint dot grid, pure white surfaces, deep ink, and signal
+     colours at full strength: electric lime = done, amber = waiting, red = late. Same meanings. */
+  :root[data-theme="light"] {
+    --bg: #f2f3f5; --bg-2: #ffffff; --bg-top: rgba(255,255,255,0.78); --card: #ffffff; --bg-3: #f6f7f9;
+    --text: #0a0a0a; --muted: #6b7280; --placeholder: #9ca3af;
+    --silver: #0a0a0a; --silver-hi: #0a0a0a; --silver-lo: #374151;
+    --line: #e5e7eb; --line-2: #d1d5db; --field-border: #e5e7eb;
+    --accent: #0a0a0a; --accent-hi: #000000;
+    --sunken: #f6f7f9; --row-hover-solid: #f6f7f9;
+    --ring: 0 0 0 3px rgba(200,255,0,0.65);
+    --selection: rgba(200,255,0,0.6);
+    --shadow-pop: 0 0 0 1px #e5e7eb, 0 20px 40px -16px rgba(10,10,10,0.25);
+  }
+  :root[data-theme="light"] body, :root[data-theme="light"] .login-wrap {
+    background-color: #f2f3f5;
+    background-image: radial-gradient(rgba(10,10,10,0.07) 1px, transparent 1px);
+    background-size: 18px 18px; }
+  :root[data-theme="light"] .topbar { background: rgba(255,255,255,0.78); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); border-bottom: 1px solid #e5e7eb; }
+  :root[data-theme="light"] .sidebar { background: rgba(255,255,255,0.9); border-right: 1px solid #e5e7eb; }
+  :root[data-theme="light"] .side-item:hover { background: #f3f4f6; }
+  :root[data-theme="light"] .side-item.active { background: #0a0a0a; color: #ffffff; box-shadow: inset 3px 0 0 #c8ff00; }
+  :root[data-theme="light"] h1, :root[data-theme="light"] h2, :root[data-theme="light"] .ja-title { letter-spacing: -0.035em; font-weight: 800; }
+  :root[data-theme="light"] button.primary { background: #0a0a0a; transition: background .15s ease, box-shadow .15s ease; }
+  :root[data-theme="light"] button.primary:hover { background: #000000; box-shadow: 0 0 0 3px rgba(200,255,0,0.55); }
+  :root[data-theme="light"] input:focus, :root[data-theme="light"] select:focus, :root[data-theme="light"] textarea:focus { border-color: #0a0a0a; box-shadow: 0 0 0 3px rgba(200,255,0,0.55); }
+
+  :root[data-theme="light"] .pill.good, :root[data-theme="light"] .score-pill.good, :root[data-theme="light"] .scorechip.good { --chip-dark: #0a0a0a; --chip-light: #c8ff00; }
+  :root[data-theme="light"] .score-pill.ok, :root[data-theme="light"] .scorechip.ok { --chip-dark: #0a0a0a; --chip-light: #e6ff8a; }
+  :root[data-theme="light"] .pill.warn, :root[data-theme="light"] .score-pill.warn, :root[data-theme="light"] .scorechip.warn { --chip-dark: #0a0a0a; --chip-light: #ffb020; }
+  :root[data-theme="light"] .pill.bad, :root[data-theme="light"] .score-pill.bad, :root[data-theme="light"] .scorechip.bad { --chip-dark: #ffffff; --chip-light: #e11d48; }
+
+  :root[data-theme="light"] .grid-wrap, :root[data-theme="light"] .card, :root[data-theme="light"] .home-card, :root[data-theme="light"] .modal { border-color: #e5e7eb; }
+  :root[data-theme="light"] table.grid thead th, :root[data-theme="light"] table.grid thead th.pin, :root[data-theme="light"] table.grid thead th.rowno { background: #f6f7f9; color: #6b7280; }
+  :root[data-theme="light"] table.grid th, :root[data-theme="light"] table.grid td { border-bottom-color: #eef0f3; }
+  :root[data-theme="light"] table.grid tbody tr:hover td { background: #f6f7f9; }
+  :root[data-theme="light"] .home-card:hover { border-color: #0a0a0a; box-shadow: 0 0 0 3px rgba(200,255,0,0.45); }
+  :root[data-theme="light"] .m-field.is-staff > .k::after { background: #ffb020; color: #0a0a0a; }
+  .rec-col-staff { background: #f6f7f9; border-color: #e5e7eb; }
+  .rec-col-staff .rec-col-h::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 999px; background: #ffb020; margin-inline-end: 6px; vertical-align: 1px; }
+  :root[data-theme="light"] #login-btn { border-color: #e5e7eb; }
+  :root[data-theme="light"] #login-btn:hover { background: #f6f7f9; }
 </style>
 </head>
 <body>

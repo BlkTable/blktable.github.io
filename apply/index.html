@@ -189,6 +189,13 @@
   @keyframes blk-rise { from { opacity: 0; transform: translateY(6px) scale(0.985); } to { opacity: 1; transform: none; } }
   * { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.16) transparent; }
   @media (prefers-reduced-motion: reduce) { .cal { animation: none; } .submit, .form-link { transition: none; } }
+
+  /* Sharp look (owner 2026-12-22): cool ground with a faint dot grid, white surfaces, deep ink. */
+  :root { --bg: #f2f3f5; --bg-3: #f6f7f9; --text: #0a0a0a; --muted: #6b7280; --silver: #0a0a0a; --silver-hi: #0a0a0a; --silver-lo: #374151;
+    --line: #e5e7eb; --line-2: #d1d5db; --field-border: #e5e7eb; --accent: #0a0a0a; --ring: 0 0 0 3px rgba(200,255,0,0.6); }
+  html, body, .wrap { background-color: #f2f3f5 !important; background-image: radial-gradient(rgba(10,10,10,0.07) 1px, transparent 1px) !important; background-size: 18px 18px !important; }
+  .intro { background: #f6f7f9 !important; }
+  input:focus, select:focus, textarea:focus { border-color: #0a0a0a !important; box-shadow: 0 0 0 3px rgba(200,255,0,0.55) !important; }
 </style>
 </head>
 <body>
