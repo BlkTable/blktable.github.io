@@ -1081,6 +1081,10 @@
         if (m[1].indexOf(cc) === 0 && m[1].length > cc.length) { out.country = COUNTRIES[i].name; out.phone_local = m[1].slice(cc.length); break; }
       }
     }
+    // A country website (blk.com.lb, blk.iq) links here with pf_country; only a country the
+    // Country question offers is taken, and a phone dial code above still wins.
+    var pc = getParam("pf_country"), sel = document.getElementById("country");
+    if (pc && !out.country && sel && [].some.call(sel.options, function (o) { return o.value && o.value === pc; })) out.country = pc;
     return out;
   }
   var carriedUsed = false;
