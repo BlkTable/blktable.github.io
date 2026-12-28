@@ -2828,7 +2828,7 @@
         <div class="m-sub" id="sched-note">Schedule the interview, then send the WhatsApp invite.</div>
         <label class="sched-label">Interview date &amp; time</label>
         <div class="dt-wrap"><input type="datetime-local" id="sched-dt" class="dtm-in">
-          <button type="button" class="dt-btn" tabindex="-1" title="Open the calendar" aria-label="Open the calendar">
+          <button type="button" class="dt-btn" tabindex="-1" title="افتح التقويم · Open the calendar" aria-label="افتح التقويم · Open the calendar">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>
           </button><div class="dt-read"></div></div>
         <div class="m-actions" style="margin-top:16px;">
@@ -2848,7 +2848,7 @@
         <div id="dec-when-wrap">
           <label class="sched-label" id="dec-when-lab">Date &amp; time</label>
           <div class="dt-wrap"><input type="datetime-local" id="dec-when" class="dtm-in">
-            <button type="button" class="dt-btn" tabindex="-1" title="Open the calendar" aria-label="Open the calendar">
+            <button type="button" class="dt-btn" tabindex="-1" title="افتح التقويم · Open the calendar" aria-label="افتح التقويم · Open the calendar">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>
             </button><div class="dt-read"></div></div>
         </div>
@@ -5643,7 +5643,7 @@
     var kept = (day && v.trim() !== day) ? ' data-kept="' + esc(v) + '"' : "";
     return '<div class="dt-wrap">' +
       '<input type="date" ' + (id ? 'id="' + id + '" ' : "") + 'class="' + cls + ' dt-in" value="' + esc(day) + '"' + kept + (attrs || "") + ">" +
-      '<button type="button" class="dt-btn" tabindex="-1" title="Open the calendar" aria-label="Open the calendar">' + CAL_ICON + "</button>" +
+      '<button type="button" class="dt-btn" tabindex="-1" title="افتح التقويم · Open the calendar" aria-label="افتح التقويم · Open the calendar">' + CAL_ICON + "</button>" +
       '<div class="dt-read">' + esc(fmtDateLong(v)) + "</div></div>";
   }
   function dtInputOf(el) {
@@ -5715,7 +5715,7 @@
           '" data-iso="' + iso + '"' + (inRange(iso, min, max) ? "" : " disabled") + ">" + d + "</button>";
       }).join("");
       box.innerHTML =
-        '<input type="text" class="cal-type" placeholder="Type a date: dd/mm/yyyy" aria-label="Type a date">' +
+        '<input type="text" class="cal-type" placeholder="اكتب التاريخ · dd/mm/yyyy" aria-label="اكتب التاريخ · Type a date">' +
         '<div class="cal-top"><button type="button" class="cal-nav" data-step="-1" aria-label="Previous month">&#8249;</button>' +
         '<select class="cal-m" aria-label="Month">' + mo + "</select>" +
         '<select class="cal-y" aria-label="Year">' + yo + "</select>" +
@@ -5919,7 +5919,7 @@
     var v = value == null ? "" : String(value);
     return '<div class="dt-wrap">' +
       '<input type="time" ' + (id ? 'id="' + id + '" ' : "") + 'class="' + cls + ' tm-in" value="' + esc(v) + '"' + (attrs || "") + ">" +
-      '<button type="button" class="dt-btn tm-btn" tabindex="-1" title="Open the time list" aria-label="Open the time list">' + CLOCK_ICON + "</button>" +
+      '<button type="button" class="dt-btn tm-btn" tabindex="-1" title="افتح قائمة الأوقات · Open the time list" aria-label="افتح قائمة الأوقات · Open the time list">' + CLOCK_ICON + "</button>" +
       '<div class="dt-read">' + esc(fmtTimeLong(v)) + "</div></div>";
   }
   function tmInputOf(el) {
@@ -5949,7 +5949,7 @@
     box.className = "cal tml";
     box.setAttribute("role", "dialog");
     box.innerHTML =
-      '<input type="text" class="cal-type" placeholder="Type a time: 9:30 pm" aria-label="Type a time">' +
+      '<input type="text" class="cal-type" placeholder="اكتب الوقت · 9:30 pm" aria-label="اكتب الوقت · Type a time">' +
       '<div class="tml-list">' + timeOptions(15).map(function (v) {
         return '<button type="button" class="tml-opt' + (v === cur ? " on" : "") + '" data-t="' + v + '">' + fmtTimeLong(v) + "</button>";
       }).join("") + "</div>" +
@@ -6066,7 +6066,7 @@
     var kept = (v.trim() && v.trim() !== shown) ? ' data-kept="' + esc(v) + '"' : "";
     return '<div class="dt-wrap">' +
       '<input type="datetime-local" ' + (id ? 'id="' + id + '" ' : "") + 'class="' + cls + ' dtm-in" value="' + esc(shown) + '"' + kept + (attrs || "") + ">" +
-      '<button type="button" class="dt-btn" tabindex="-1" title="Open the calendar" aria-label="Open the calendar">' + CAL_ICON + "</button>" +
+      '<button type="button" class="dt-btn" tabindex="-1" title="افتح التقويم · Open the calendar" aria-label="افتح التقويم · Open the calendar">' + CAL_ICON + "</button>" +
       '<div class="dt-read">' + esc(dtmReadout(v)) + "</div></div>";
   }
   // The words underneath. A date-and-time answer is two facts and the line says both, for

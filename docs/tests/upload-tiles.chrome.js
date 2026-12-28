@@ -104,7 +104,7 @@ function question(f) {
 
 // ---- three photos, seen ------------------------------------------------------
 var q = question({ id: 'q1', label: 'Photo of Maestro', type: 'photo', required: true });
-ok('a fresh question shows no tiles and offers to choose', q.tiles().length === 0 && q.btn() === 'Choose photos', q.btn());
+ok('a fresh question shows no tiles and offers to choose', q.tiles().length === 0 && q.btn() === 'اختر صوراً · Choose photos', q.btn());
 pick(q.input, [photo('one.jpg', 11), photo('two.jpg', 12), photo('three.jpg', 13)]);
 ok('three photos draw three tiles', q.tiles().length === 3, String(q.tiles().length));
 ok('every tile shows a picture, not a filename',
@@ -114,9 +114,9 @@ ok('every tile carries its own remove', host.querySelectorAll('.ft-del').length 
 ok('the remove says what it removes',
    host.querySelector('.ft-del').getAttribute('aria-label') === 'Remove one.jpg',
    String(host.querySelector('.ft-del').getAttribute('aria-label')));
-ok('the row counts them', /^3 photos · /.test(q.row()), q.row());
+ok('the row counts them', / · 3 photos · /.test(q.row()), q.row());
 ok('the tick is shown', q.ticked());
-ok('the button now offers to add rather than replace', q.btn() === 'Add photos', q.btn());
+ok('the button now offers to add rather than replace', q.btn() === 'أضف صوراً · Add photos', q.btn());
 ok('three photos is a valid answer', q.ctl.validate() === true);
 
 // ---- taking the middle one back off -----------------------------------------
@@ -127,7 +127,7 @@ ok('removing the middle tile leaves two', q.tiles().length === 2, String(q.tiles
 ok('and they are the first and the third, in order', q.caps().join(',') === 'one.jpg,three.jpg', q.caps().join(','));
 // What would actually be submitted.
 ok('what would be uploaded is exactly those two', q.names().join(',') === 'one.jpg,three.jpg', q.names().join(','));
-ok('the row agrees', /^2 photos · /.test(q.row()), q.row());
+ok('the row agrees', / · 2 photos · /.test(q.row()), q.row());
 
 // ---- a removed photo can be chosen again ------------------------------------
 // The input still holding a removed file is why this used to be impossible: picking it
@@ -144,8 +144,8 @@ ok('and the form says so rather than looking like the pick did nothing', /alread
 // ---- emptying it entirely ----------------------------------------------------
 while (host.querySelectorAll('.ft-del').length) q.del(0);
 ok('removing every photo leaves no tiles', q.tiles().length === 0);
-ok('the row goes back to saying nothing is chosen', q.row() === 'No photos chosen', q.row());
-ok('the button goes back to offering to choose', q.btn() === 'Choose photos', q.btn());
+ok('the row goes back to saying nothing is chosen', q.row() === 'لم تُختر صور · No photos chosen', q.row());
+ok('the button goes back to offering to choose', q.btn() === 'اختر صوراً · Choose photos', q.btn());
 ok('the tick goes away', !q.ticked());
 ok('and a required question is unanswered again', q.ctl.validate() === false);
 
@@ -180,7 +180,7 @@ pick(q4.input, [doc('contract.pdf')]);
 ok('a document gets a badge rather than a broken picture',
    host.querySelectorAll('.ft-glyph').length === 1 && host.querySelector('.ft-glyph').textContent === 'PDF',
    String(host.querySelector('.ft-glyph') && host.querySelector('.ft-glyph').textContent));
-ok('a file question offers to add files', q4.btn() === 'Add files', q4.btn());
+ok('a file question offers to add files', q4.btn() === 'أضف ملفات · Add files', q4.btn());
 ok('one file still reads as its name and size', /^contract\\.pdf · /.test(q4.row()), q4.row());
 
 out.push('RESULT ' + pass + ' passed, ' + fail + ' failed');

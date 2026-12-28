@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -221,29 +221,29 @@
     <div class="sheet">
       <img class="brand-logo" src="../assets/blk-logo.svg" alt="BLK قهوة">
       <div class="head">
-        <h1 id="form-heading">Job Application <span style="color:var(--muted);font-weight:600;">· طلب توظيف</span></h1>
-        <p>Fill in your details below and we'll be in touch.</p>
+        <h1 id="form-heading">طلب توظيف <span style="color:var(--muted);font-weight:600;">· Job Application</span></h1>
+        <p>عبّئ بياناتك وسنتواصل معك.<br><bdi>Fill in your details below and we'll be in touch.</bdi></p>
       </div>
       <div class="intro" id="form-intro" style="display:none;"></div>
 
       <div class="card" id="card">
         <form id="form" novalidate>
           <div class="draft-note" id="draft-note">
-            <span id="draft-note-en"></span>
             <span class="ar" id="draft-note-ar" dir="rtl"></span>
-            <button type="button" id="draft-clear">Start over · ابدأ من جديد</button>
+            <span id="draft-note-en" dir="ltr"></span>
+            <button type="button" id="draft-clear">ابدأ من جديد · Start over</button>
           </div>
           <!-- Jordan (owner, 2026-12-02: "Jordan only for now"): four parts in each language, the
                way BlkHR and the national ID write a name, plus email and national ID, so a hire is
                never retyped. Other countries keep the one name box. full_name is what every reader
                uses; for Jordan it is the English parts joined. -->
           <div class="field" id="name-single">
-            <label for="full_name">Full name <span class="ar">/ الاسم الكامل</span> <span class="req">*</span></label>
+            <label for="full_name">الاسم الكامل <span class="ar">/ <bdi>Full name</bdi></span> <span class="req">*</span></label>
             <input type="text" id="full_name" autocomplete="name">
           </div>
           <div class="field jo-only">
-            <label for="first_name_en">Full name in English <span class="ar">/ الاسم الكامل بالإنجليزية</span> <span class="req">*</span></label>
-            <div class="name-parts">
+            <label for="first_name_en">الاسم الكامل بالإنجليزية <span class="ar">/ <bdi>Full name in English</bdi></span> <span class="req">*</span></label>
+            <div class="name-parts" dir="ltr">
               <input type="text" id="first_name_en" placeholder="First name" autocomplete="given-name" required>
               <input type="text" id="second_name_en" placeholder="Father's name" required>
               <input type="text" id="third_name_en" placeholder="Grandfather's name" required>
@@ -251,7 +251,7 @@
             </div>
           </div>
           <div class="field jo-only">
-            <label for="first_name_ar">Full name in Arabic <span class="ar">/ الاسم الكامل بالعربية</span> <span class="req">*</span></label>
+            <label for="first_name_ar">الاسم الكامل بالعربية <span class="ar">/ <bdi>Full name in Arabic</bdi></span> <span class="req">*</span></label>
             <div class="name-parts" dir="rtl">
               <input type="text" id="first_name_ar" placeholder="الاسم الأول" lang="ar" required>
               <input type="text" id="second_name_ar" placeholder="اسم الأب" lang="ar" required>
@@ -260,29 +260,29 @@
             </div>
           </div>
           <div class="field jo-only">
-            <label for="email">Email <span class="ar">/ البريد الإلكتروني</span> <span class="req">*</span></label>
+            <label for="email">البريد الإلكتروني <span class="ar">/ <bdi>Email</bdi></span> <span class="req">*</span></label>
             <input type="email" id="email" autocomplete="email" inputmode="email" required>
           </div>
           <div class="field jo-only">
-            <label for="national_id">National ID number <span class="ar">/ الرقم الوطني</span> <span class="req">*</span></label>
+            <label for="national_id">الرقم الوطني <span class="ar">/ <bdi>National ID number</bdi></span> <span class="req">*</span></label>
             <input type="text" id="national_id" inputmode="numeric" autocomplete="off" maxlength="20" required>
-            <div class="hint">As written on your ID card (personal number if you are not Jordanian) · كما هو على الهوية (الرقم الشخصي لغير الأردنيين)</div>
+            <div class="hint">كما هو على الهوية (الرقم الشخصي لغير الأردنيين) · <bdi>As written on your ID card (personal number if you are not Jordanian)</bdi></div>
           </div>
           <div class="field">
-            <label for="dob">Date of birth <span class="ar">/ تاريخ الميلاد</span> <span class="req">*</span></label>
+            <label for="dob">تاريخ الميلاد <span class="ar">/ <bdi>Date of birth</bdi></span> <span class="req">*</span></label>
             <input type="date" id="dob" required>
           </div>
           <div class="field" id="country-field">
-            <label for="country">Country <span class="ar">/ الدولة</span> <span class="req">*</span></label>
+            <label for="country">الدولة <span class="ar">/ <bdi>Country</bdi></span> <span class="req">*</span></label>
             <select id="country" required>
-              <option value="Jordan">Jordan / الأردن</option>
-              <option value="Lebanon">Lebanon / لبنان</option>
-              <option value="Syria">Syria / سوريا</option>
-              <option value="Iraq">Iraq / العراق</option>
+              <option value="Jordan">الأردن / Jordan</option>
+              <option value="Lebanon">لبنان / Lebanon</option>
+              <option value="Syria">سوريا / Syria</option>
+              <option value="Iraq">العراق / Iraq</option>
             </select>
           </div>
           <div class="field">
-            <label for="phone_local">Phone number <span class="ar">/ رقم التلفون</span> <span class="req">*</span></label>
+            <label for="phone_local">رقم التلفون <span class="ar">/ <bdi>Phone number</bdi></span> <span class="req">*</span></label>
             <div class="phone-row">
               <div class="cc-fixed" id="cc-fixed">
                 <img class="cc-flag" id="cc-flag" alt="">
@@ -290,98 +290,98 @@
               </div>
               <input type="tel" id="phone_local" inputmode="numeric" autocomplete="tel-national" required>
             </div>
-            <div class="hint">The country code follows the country you chose above. We may contact you on WhatsApp.</div>
+            <div class="hint">مفتاح الدولة يتبع الدولة التي اخترتها. قد نتواصل معك عبر واتساب.<br><bdi>The country code follows the country you chose above. We may contact you on WhatsApp.</bdi></div>
           </div>
           <div class="field">
-            <label for="how_found">How did you find about the work opportunity? <span class="ar">/ كيف عرفتوا عن فرصة العمل؟</span> <span class="req">*</span></label>
+            <label for="how_found">كيف عرفتوا عن فرصة العمل؟ <span class="ar">/ <bdi>How did you find about the work opportunity?</bdi></span> <span class="req">*</span></label>
             <select id="how_found" required>
-              <option value="">Select… / اختر</option>
-              <option value="Online">Online / اونلاين</option>
-              <option value="Employee at BLK">An Employee at BLK / موظف في بلاك</option>
+              <option value="">اختر / Select</option>
+              <option value="Online">اونلاين / Online</option>
+              <option value="Employee at BLK">موظف في بلاك / An Employee at BLK</option>
               <option value="LinkedIn">LinkedIn</option>
-              <option value="Other">Other / اخرى</option>
+              <option value="Other">اخرى / Other</option>
             </select>
           </div>
           <div class="field" id="city-field">
-            <label for="city">City <span class="ar">/ المدينة</span> <span class="req">*</span></label>
+            <label for="city">المدينة <span class="ar">/ <bdi>City</bdi></span> <span class="req">*</span></label>
             <select id="city">
-              <option value="">Select… / اختر</option>
+              <option value="">اختر / Select</option>
             </select>
           </div>
           <div class="field" id="leb-field">
-            <label for="is_lebanese">Are you Lebanese? <span class="ar">/ هل أنت لبناني؟</span> <span class="req">*</span></label>
+            <label for="is_lebanese">هل أنت لبناني؟ <span class="ar">/ <bdi>Are you Lebanese?</bdi></span> <span class="req">*</span></label>
             <select id="is_lebanese">
-              <option value="">Select… / اختر</option>
-              <option value="Yes">Yes / نعم</option>
-              <option value="No">No / لا</option>
+              <option value="">اختر / Select</option>
+              <option value="Yes">نعم / Yes</option>
+              <option value="No">لا / No</option>
             </select>
           </div>
           <div class="field">
-            <label for="living_area">Living area <span class="ar">/ منطقة السكن</span> <span class="req">*</span></label>
+            <label for="living_area">منطقة السكن <span class="ar">/ <bdi>Living area</bdi></span> <span class="req">*</span></label>
             <select id="area_pick" style="display:none; margin-bottom:8px;"></select>
             <input type="text" id="living_area" required>
           </div>
           <div class="field">
-            <label for="gender">Gender <span class="ar">/ الجنس</span> <span class="req">*</span></label>
+            <label for="gender">الجنس <span class="ar">/ <bdi>Gender</bdi></span> <span class="req">*</span></label>
             <select id="gender" required>
-              <option value="">Select… / اختر</option>
-              <option value="Female">Female / انثى</option>
-              <option value="Male">Male / ذكر</option>
+              <option value="">اختر / Select</option>
+              <option value="Female">انثى / Female</option>
+              <option value="Male">ذكر / Male</option>
             </select>
           </div>
           <div class="field">
-            <label for="work_type">Looking for Full/Part time? <span class="ar">/ بدور على دوام كامل/ جزئي؟</span> <span class="req">*</span></label>
+            <label for="work_type">بدور على دوام كامل/ جزئي؟ <span class="ar">/ <bdi>Looking for Full/Part time?</bdi></span> <span class="req">*</span></label>
             <select id="work_type" required>
-              <option value="">Select… / اختر</option>
-              <option value="Full-time">Full-time / دوام كامل</option>
-              <option value="Part-time">Part-time / دوام جزئي</option>
+              <option value="">اختر / Select</option>
+              <option value="Full-time">دوام كامل / Full-time</option>
+              <option value="Part-time">دوام جزئي / Part-time</option>
             </select>
           </div>
           <div class="field">
-            <label for="currently_working">Are you currently working? <span class="ar">/ هل انت حاليا عم تشتغل؟</span> <span class="req">*</span></label>
+            <label for="currently_working">هل انت حاليا عم تشتغل؟ <span class="ar">/ <bdi>Are you currently working?</bdi></span> <span class="req">*</span></label>
             <select id="currently_working" required>
-              <option value="">Select… / اختر</option>
-              <option value="Yes">Yes / نعم</option>
-              <option value="No">No / لا</option>
+              <option value="">اختر / Select</option>
+              <option value="Yes">نعم / Yes</option>
+              <option value="No">لا / No</option>
             </select>
           </div>
           <div class="field">
-            <label for="education_level">Education level <span class="ar">/ المستوى التعليمي</span> <span class="req">*</span></label>
+            <label for="education_level">المستوى التعليمي <span class="ar">/ <bdi>Education level</bdi></span> <span class="req">*</span></label>
             <select id="education_level" required>
-              <option value="">Select… / اختر</option>
-              <option value="Highschool">Highschool / توجيهي</option>
-              <option value="Diploma">Diploma / ديبلوم</option>
-              <option value="University">University / جامعة</option>
-              <option value="Masters">Masters / ماجستير</option>
+              <option value="">اختر / Select</option>
+              <option value="Highschool">توجيهي / Highschool</option>
+              <option value="Diploma">ديبلوم / Diploma</option>
+              <option value="University">جامعة / University</option>
+              <option value="Masters">ماجستير / Masters</option>
             </select>
           </div>
           <div class="field">
-            <label for="favorite_drink">Favorite drink at QahwaBLK <span class="ar">/ شرابك المفضل من عندنا</span> <span class="req">*</span></label>
+            <label for="favorite_drink">شرابك المفضل من عندنا <span class="ar">/ <bdi>Favorite drink at QahwaBLK</bdi></span> <span class="req">*</span></label>
             <input type="text" id="favorite_drink" required>
           </div>
           <div class="field">
-            <label for="why_join">Why do you want to join? <span class="ar">/ ليش حاب تشتغل معنا؟</span></label>
+            <label for="why_join">ليش حاب تشتغل معنا؟ <span class="ar">/ <bdi>Why do you want to join?</bdi></span></label>
             <textarea id="why_join" placeholder="Optional"></textarea>
           </div>
           <div class="field">
-            <label>Photo of yourself <span class="ar">/ صورة الك</span> <span class="req">*</span></label>
+            <label>صورة الك <span class="ar">/ <bdi>Photo of yourself</bdi></span> <span class="req">*</span></label>
             <div class="file-row" id="file-row">
-              <button type="button" class="file-btn" id="file-btn">Choose photo</button>
+              <button type="button" class="file-btn" id="file-btn">اختر صورة · Choose photo</button>
               <span class="file-check" id="file-check" aria-hidden="true">✓</span>
-              <span class="file-name" id="file-name">No photo chosen</span>
+              <span class="file-name" id="file-name">لم تُختر صورة · No photo chosen</span>
             </div>
             <input type="file" id="photo" accept="image/*">
-            <div class="hint">A clear photo of your face — up to 10 MB.</div>
+            <div class="hint">صورة واضحة لوجهك، حتى 10 ميغابايت · <bdi>A clear photo of your face — up to 10 MB.</bdi></div>
           </div>
-          <button type="button" class="submit" id="submit-btn">Submit application</button>
+          <button type="button" class="submit" id="submit-btn">إرسال الطلب · Submit application</button>
           <div class="form-msg" id="form-msg"></div>
         </form>
       </div>
 
       <div class="card success" id="success">
         <div class="check">✓</div>
-        <h2>Application received</h2>
-        <p>Thank you for applying to BLK.<br>We've got your application and will reach out if there's a fit.</p>
+        <h2>تم استلام طلبك · Application received</h2>
+        <p>شكراً لتقديمك إلى BLK. وصلنا طلبك وسنتواصل معك إذا كان هناك ما يناسب.<br><bdi>Thank you for applying to BLK. We've got your application and will reach out if there's a fit.</bdi></p>
       </div>
     </div>
   </div>
@@ -447,8 +447,8 @@
     var en = ((intro && intro.en) || "").trim(), ar = ((intro && intro.ar) || "").trim();
     box.innerHTML = "";
     if (!en && !ar) { box.style.display = "none"; return; }
-    if (en) { var pe = document.createElement("p"); pe.textContent = en; box.appendChild(pe); }
     if (ar) { var pa = document.createElement("p"); pa.className = "ar"; pa.setAttribute("dir", "rtl"); pa.textContent = ar; box.appendChild(pa); }
+    if (en) { var pe = document.createElement("p"); pe.setAttribute("dir", "ltr"); pe.style.textAlign = "left"; pe.textContent = en; box.appendChild(pe); }
     box.style.display = "block";
   }
   // The heading this page prints, when an admin has set one. Renaming the table in the
@@ -468,8 +468,8 @@
     if (!en && !ar) return;
     var span = h.querySelector("span");
     var dflt = { en: "Job Application", ar: "طلب توظيف" };
-    h.firstChild.nodeValue = (en || dflt.en) + " ";
-    if (span) span.textContent = "· " + (ar || dflt.ar);
+    h.firstChild.nodeValue = (ar || dflt.ar) + " ";
+    if (span) span.textContent = "· " + (en || dflt.en);
     document.title = (en || dflt.en) + " — " + (ar || dflt.ar) + " | BLK";
   }
   // Wording, answers and required-ness an admin set in the dashboard form editor:
@@ -484,8 +484,9 @@
       var o = qCfg[col] || {}, wrap = builtinWrap(col);
       var lab = wrap && wrap.querySelector("label"); if (!lab) return;
       var en = (o.en || "").trim(), ar = (o.ar || "").trim();
-      if (en && lab.firstChild && lab.firstChild.nodeType === 3) lab.firstChild.nodeValue = en + " ";
-      var sa = lab.querySelector(".ar"); if (ar && sa) sa.textContent = "/ " + ar;
+      // Arabic first: the label's own text is the Arabic, the muted span holds "/ English".
+      if (ar && lab.firstChild && lab.firstChild.nodeType === 3) lab.firstChild.nodeValue = ar + " ";
+      var sa = lab.querySelector(".ar bdi"); if (en && sa) sa.textContent = en;
       var el = document.getElementById(HIDE_MAP[col] || ANCHOR_IDS[col] || col);
       if (typeof o.required === "boolean") {
         var sr = lab.querySelector(".req");
@@ -499,7 +500,7 @@
         o.choices.forEach(function (c) {
           var v = String((c && c.v) || "").trim(); if (!v) return;
           var a = String((c && c.ar) || "").trim();
-          el.appendChild(new Option(a ? v + " / " + a : v, v));
+          el.appendChild(new Option(a ? a + " / " + v : v, v));
         });
         // The draft is restored at load, before this config arrives, so an answer from the
         // saved list (not on the shipped one) is put back from the draft here.
@@ -609,7 +610,7 @@
       var card = document.getElementById("card"); if (card) card.style.display = "none";
       var host = document.querySelector(".sheet") || document.body;
       var m = document.createElement("div"); m.className = "card";
-      m.innerHTML = '<div style="text-align:center;padding:14px 6px;"><div style="font-size:1.15rem;font-weight:800;margin-bottom:8px;">This link is no longer active</div><div style="color:var(--muted);line-height:1.5;">Please request the current link or QR code from BLK.</div></div>';
+      m.innerHTML = '<div style="text-align:center;padding:14px 6px;"><div style="font-size:1.15rem;font-weight:800;margin-bottom:8px;">هذا الرابط لم يعد فعّالاً · This link is no longer active</div><div style="color:var(--muted);line-height:1.5;">اطلب الرابط أو رمز QR الحالي من BLK.<br><bdi>Please request the current link or QR code from BLK.</bdi></div></div>';
       host.appendChild(m);
     }
   }).catch(function () {});
@@ -626,9 +627,9 @@
   function chosenPhoto() { return (fileInput.files && fileInput.files[0]) || restoredPhoto || null; }
   function paintPhotoRow() {
     var fl = chosenPhoto(), has = !!fl;
-    fileName.textContent = has ? fl.name : "No photo chosen";
+    fileName.textContent = has ? fl.name : "لم تُختر صورة · No photo chosen";
     document.getElementById("file-check").style.display = has ? "flex" : "none";
-    document.getElementById("file-btn").textContent = has ? "Change photo" : "Choose photo";
+    document.getElementById("file-btn").textContent = has ? "تغيير الصورة · Change photo" : "اختر صورة · Choose photo";
     if (has) document.getElementById("file-row").classList.remove("invalid");
   }
   fileInput.addEventListener("change", function () {
@@ -728,7 +729,7 @@
     "Tafilah|الطفيلة": ["Tafilah City|الطفيلة"], "Maan|معان": ["Maan City|معان"]
   };
   var AREA_OTHER = "__other";
-  function optHtml(pair) { var p = pair.split("|"); return '<option value="' + p[0] + '">' + p[0] + " / " + p[1] + "</option>"; }
+  function optHtml(pair) { var p = pair.split("|"); return '<option value="' + p[0] + '">' + p[1] + " / " + p[0] + "</option>"; }
   (function () {
     var c = document.getElementById("city");
     if (c) c.insertAdjacentHTML("beforeend", Object.keys(JO_AREAS).map(optHtml).join(""));
@@ -741,8 +742,8 @@
     Object.keys(JO_AREAS).forEach(function (k) { if (k.split("|")[0] === city) key = k; });
     var useList = selCountry.cc === "962" && !hiddenCols.city && !hiddenCols.living_area && !!key;
     var keep = pick.value;
-    pick.innerHTML = useList ? '<option value="">Select… / اختر</option>' + JO_AREAS[key].map(optHtml).join("") +
-      '<option value="' + AREA_OTHER + '">Other (type it) / أخرى</option>' : "";
+    pick.innerHTML = useList ? '<option value="">اختر / Select</option>' + JO_AREAS[key].map(optHtml).join("") +
+      '<option value="' + AREA_OTHER + '">أخرى / Other (type it)</option>' : "";
     pick.value = useList ? keep : "";
     if (pick.value !== keep) pick.value = "";
     pick.style.display = useList ? "" : "none";
@@ -1182,11 +1183,11 @@
 
     if (missing.length) {
       if (missing.length === 1 && missing[0] === "phone_local" && phoneLocal.value) {
-        msg.textContent = "Please enter a valid phone number for the selected country.";
+        msg.textContent = "يرجى إدخال رقم هاتف صحيح للدولة المختارة · Please enter a valid phone number for the selected country.";
       } else if (missing.length === 1 && missing[0] === "photo") {
-        msg.textContent = "Please add a photo of yourself.";
+        msg.textContent = "يرجى إضافة صورة لك · Please add a photo of yourself.";
       } else {
-        msg.textContent = "Please fill in the highlighted fields.";
+        msg.textContent = "يرجى تعبئة الحقول المظلّلة · Please fill in the highlighted fields.";
       }
       var firstId = missing[0];
       var firstEl = firstId === "photo" ? fileRow : document.getElementById(firstId);
@@ -1207,7 +1208,7 @@
       else if (v !== "") extraData[c.f.id] = v;
     });
     if (extraMissing.length) {
-      msg.textContent = "Please fill in the highlighted fields.";
+      msg.textContent = "يرجى تعبئة الحقول المظلّلة · Please fill in the highlighted fields.";
       if (extraMissing[0].scrollIntoView) extraMissing[0].scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
@@ -1216,10 +1217,10 @@
     var phone = "+" + selCountry.cc + local;
 
     var file = chosenPhoto();
-    if (file && file.size > MAX_BYTES) { msg.textContent = "That file is larger than 10 MB. Please choose a smaller one."; return; }
+    if (file && file.size > MAX_BYTES) { msg.textContent = "الملف أكبر من 10 ميغابايت، اختر ملفاً أصغر · That file is larger than 10 MB. Please choose a smaller one."; return; }
 
     btn.disabled = true;
-    btn.textContent = "Submitting…";
+    btn.textContent = "جارٍ الإرسال… · Submitting…";
 
     function uploadPhoto() {
       if (!file) return Promise.resolve(null);
@@ -1268,9 +1269,9 @@
       })
       .catch(function (err) {
         btn.disabled = false;
-        btn.textContent = "Submit application";
+        btn.textContent = "إرسال الطلب · Submit application";
         // Never surface the raw database error — it leaks table names and means nothing to an applicant.
-        msg.textContent = "Couldn't submit — please try again, or contact us if it keeps happening.";
+        msg.textContent = "تعذّر الإرسال، حاول مرة أخرى أو تواصل معنا إذا تكرر · Couldn't submit — please try again, or contact us if it keeps happening.";
         if (window.console) console.error(err);
       });
   });
@@ -1285,15 +1286,16 @@
   function buildExtraField(f) {
     var wrap = document.createElement("div"); wrap.className = "field";
     var lab = document.createElement("label");
-    lab.appendChild(document.createTextNode(f.label || ""));
-    if (f.label_ar) { var s = document.createElement("span"); s.className = "ar"; s.textContent = " / " + f.label_ar; lab.appendChild(s); }
+    var enb = document.createElement("bdi"); enb.textContent = f.label || "";
+    if (f.label_ar) { lab.appendChild(document.createTextNode(f.label_ar)); var s = document.createElement("span"); s.className = "ar"; s.textContent = " / "; s.appendChild(enb); lab.appendChild(s); }
+    else lab.appendChild(enb);
     if (f.required) { var r = document.createElement("span"); r.className = "req"; r.textContent = " *"; lab.appendChild(r); }
     wrap.appendChild(lab);
     var el, get = null;
     function pickList(opts) {
       el = document.createElement("select");
-      var o0 = document.createElement("option"); o0.value = ""; o0.textContent = "Select… / اختر"; el.appendChild(o0);
-      opts.forEach(function (o) { var v = typeof o === "string" ? o : String(o.en); var ar = typeof o === "string" ? "" : (o.ar || ""); var op = document.createElement("option"); op.value = v; op.textContent = v + (ar ? " / " + ar : ""); el.appendChild(op); });
+      var o0 = document.createElement("option"); o0.value = ""; o0.textContent = "اختر / Select"; el.appendChild(o0);
+      opts.forEach(function (o) { var v = typeof o === "string" ? o : String(o.en); var ar = typeof o === "string" ? "" : (o.ar || ""); var op = document.createElement("option"); op.value = v; op.textContent = (ar ? ar + " / " : "") + v; el.appendChild(op); });
     }
     if (f.type === "long_text") { el = document.createElement("textarea"); }
     else if (f.type === "yesno") pickList([{ en: "Yes", ar: "نعم" }, { en: "No", ar: "لا" }]);
@@ -1319,7 +1321,7 @@
             .map(function (x) { return x.value; }).join(", ");
           hold.dispatchEvent(new Event("input", { bubbles: true }));
         });
-        l.appendChild(cb); l.appendChild(document.createTextNode(v + (ar ? " / " + ar : "")));
+        l.appendChild(cb); l.appendChild(document.createTextNode((ar ? ar + " / " : "") + v));
         box.appendChild(l);
       });
       wrap.appendChild(box); wrap.appendChild(hold);
