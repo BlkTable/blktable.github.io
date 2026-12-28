@@ -2319,6 +2319,10 @@
     input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not([type="color"]) { min-height: 44px !important; }
     input, select, textarea { font-size: 16px !important; }
     .btn-circle, .rec-kebab, .modal-close, .fc-rm, .cal-nav { min-width: 44px !important; }
+    .seg { height: auto !important; }          /* its 28px pill cannot hold 44px buttons */
+    .profile-btn .pf-meta { display: none; }   /* the name pushed the top bar off the screen */
+    .base-bar { flex-wrap: wrap !important; height: auto !important; row-gap: 4px; }   /* count, alerts and refresh drop to a second row */
+    .base-right { margin-left: 0 !important; flex-wrap: wrap; }
   }
 </style>
 </head>
@@ -4489,7 +4493,8 @@
   // first screen of every table, which reads as "this app has no sort and no selection"
   // rather than "those live one toggle away". The two built-in hiring tables stay on Cards:
   // they are a review queue with a photo per person, not a spreadsheet.
-  var jaView = "cards", castingView = "cards", customView = "table"; // per-table Cards/List/Grid
+  // A phone opens a table as one column of cards (Anan 2026-12-27); the grid is one tap away.
+  var jaView = "cards", castingView = "cards", customView = window.matchMedia("(max-width: 720px)").matches ? "cards" : "table"; // per-table Cards/List/Grid
 
   // ---- Job Applications at scale -------------------------------------------
   // After the Airtable migration this table holds tens of thousands of rows, so
@@ -16350,6 +16355,7 @@
   wireToggle("ja-viewtoggle", function (v) { jaView = v; renderApps(); });
   wireToggle("casting-viewtoggle", function (v) { castingView = v; renderCasting(); });
   wireToggle("custom-viewtoggle", function (v) { customView = v; renderCustom(); });
+  [].slice.call(document.querySelectorAll("#custom-viewtoggle button")).forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-v") === customView); });
   // Switching type from somewhere other than the segmented control (the Create menu,
   // a saved view) has to move the control too, or the two disagree.
   function setCustomViewType(v) {
