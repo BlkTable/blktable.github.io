@@ -38,8 +38,8 @@ t('public form draws a rating as buttons min..max and stores the number as text'
 });
 
 t('public form turns right-to-left, relabels Submit, and shows the thank-you text', () => {
-  assert(/document\.documentElement\.dir = "rtl"/.test(PUB));
-  assert(/submitLabel = "إرسال"/.test(PUB));
+  assert(/<html lang="ar" dir="rtl">/.test(PUB));   // every public form, not only intro.rtl ones
+  assert(/submitLabel = "إرسال · Submit"/.test(PUB));
   assert(/btn\.textContent = submitLabel/.test(PUB));
   assert(/box\.querySelector\("p"\)\.textContent = thanksText/.test(PUB));
 });
