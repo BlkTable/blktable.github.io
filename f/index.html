@@ -333,7 +333,7 @@
       <div class="card success" id="success"><div class="check">✓</div><h2>تم الاستلام · Received</h2><p>شكراً لك! تم تسجيل إجابتك.<br><bdi>Thank you! Your submission has been recorded.</bdi></p></div>
       <div class="card notfound" id="notfound"><h2>الرابط غير متاح · Form not found</h2><p>رابط هذا النموذج غير صحيح أو لم يعد فعّالاً.<br><bdi>This form link is invalid or no longer active.</bdi></p></div>
       <div class="card notfound" id="loadfail"><h2>تعذّر تحميل النموذج · Couldn’t load this form</h2><p>ربما انقطع الاتصال. حاول مرة أخرى.<br><bdi>Your connection may have dropped. Please try again.</bdi></p><button type="button" class="submit" id="loadfail-retry">حاول مرة أخرى · Try again</button></div>
-      <div class="card notfound" id="closed"><h2 id="closed-h">No places left</h2><p id="closed-p">Every place has been taken.</p></div>
+      <div class="card notfound" id="closed"><h2 id="closed-h">لا مقاعد متبقية · No places left</h2><p id="closed-p">اكتملت جميع المقاعد. · Every place has been taken.</p></div>
     </div>
   </div>
 
@@ -1530,7 +1530,7 @@
     var kept = (day && v.trim() !== day) ? ' data-kept="' + esc(v) + '"' : "";
     return '<div class="dt-wrap">' +
       '<input type="date" ' + (id ? 'id="' + id + '" ' : "") + 'class="' + cls + ' dt-in" value="' + esc(day) + '"' + kept + (attrs || "") + ">" +
-      '<button type="button" class="dt-btn" tabindex="-1" title="Open the calendar" aria-label="Open the calendar">' + CAL_ICON + "</button>" +
+      '<button type="button" class="dt-btn" tabindex="-1" title="افتح التقويم · Open the calendar" aria-label="افتح التقويم · Open the calendar">' + CAL_ICON + "</button>" +
       '<div class="dt-read">' + esc(fmtDateLong(v)) + "</div></div>";
   }
   function dtInputOf(el) {
@@ -1602,7 +1602,7 @@
           '" data-iso="' + iso + '"' + (inRange(iso, min, max) ? "" : " disabled") + ">" + d + "</button>";
       }).join("");
       box.innerHTML =
-        '<input type="text" class="cal-type" placeholder="Type a date: dd/mm/yyyy" aria-label="Type a date">' +
+        '<input type="text" class="cal-type" placeholder="اكتب التاريخ · dd/mm/yyyy" aria-label="اكتب التاريخ · Type a date">' +
         '<div class="cal-top"><button type="button" class="cal-nav" data-step="-1" aria-label="Previous month">&#8249;</button>' +
         '<select class="cal-m" aria-label="Month">' + mo + "</select>" +
         '<select class="cal-y" aria-label="Year">' + yo + "</select>" +
@@ -1806,7 +1806,7 @@
     var v = value == null ? "" : String(value);
     return '<div class="dt-wrap">' +
       '<input type="time" ' + (id ? 'id="' + id + '" ' : "") + 'class="' + cls + ' tm-in" value="' + esc(v) + '"' + (attrs || "") + ">" +
-      '<button type="button" class="dt-btn tm-btn" tabindex="-1" title="Open the time list" aria-label="Open the time list">' + CLOCK_ICON + "</button>" +
+      '<button type="button" class="dt-btn tm-btn" tabindex="-1" title="افتح قائمة الأوقات · Open the time list" aria-label="افتح قائمة الأوقات · Open the time list">' + CLOCK_ICON + "</button>" +
       '<div class="dt-read">' + esc(fmtTimeLong(v)) + "</div></div>";
   }
   function tmInputOf(el) {
@@ -1836,7 +1836,7 @@
     box.className = "cal tml";
     box.setAttribute("role", "dialog");
     box.innerHTML =
-      '<input type="text" class="cal-type" placeholder="Type a time: 9:30 pm" aria-label="Type a time">' +
+      '<input type="text" class="cal-type" placeholder="اكتب الوقت · 9:30 pm" aria-label="اكتب الوقت · Type a time">' +
       '<div class="tml-list">' + timeOptions(15).map(function (v) {
         return '<button type="button" class="tml-opt' + (v === cur ? " on" : "") + '" data-t="' + v + '">' + fmtTimeLong(v) + "</button>";
       }).join("") + "</div>" +
@@ -1953,7 +1953,7 @@
     var kept = (v.trim() && v.trim() !== shown) ? ' data-kept="' + esc(v) + '"' : "";
     return '<div class="dt-wrap">' +
       '<input type="datetime-local" ' + (id ? 'id="' + id + '" ' : "") + 'class="' + cls + ' dtm-in" value="' + esc(shown) + '"' + kept + (attrs || "") + ">" +
-      '<button type="button" class="dt-btn" tabindex="-1" title="Open the calendar" aria-label="Open the calendar">' + CAL_ICON + "</button>" +
+      '<button type="button" class="dt-btn" tabindex="-1" title="افتح التقويم · Open the calendar" aria-label="افتح التقويم · Open the calendar">' + CAL_ICON + "</button>" +
       '<div class="dt-read">' + esc(dtmReadout(v)) + "</div></div>";
   }
   // The words underneath. A date-and-time answer is two facts and the line says both, for
@@ -2091,22 +2091,22 @@
   //   otherwise                  real places gone, backup places left
   function slotsText(s) {
     if (!s || !s.limited) return null;
-    if (!s.open) return { text: "This is not open for signups.", blocked: true, gone: true };
-    if (s.full) return { text: "Every place has been taken.", blocked: true, gone: true };
+    if (!s.open) return { ar: "التسجيل غير مفتوح", text: "This is not open for signups.", blocked: true, gone: true };
+    if (s.full) return { ar: "اكتملت جميع المقاعد", text: "Every place has been taken.", blocked: true, gone: true };
     var slots = s.slots || 0, taken = s.taken || 0, backup = s.backup || 0, waiting = s.waiting || 0;
     var left = slots - taken;
     if (left > 0) {
-      return { text: left === 1 ? "1 place left of " + slots : left + " places left of " + slots,
+      return { ar: "المقاعد المتبقية: " + left + " من " + slots, text: left === 1 ? "1 place left of " + slots : left + " places left of " + slots,
                blocked: false, gone: false };
     }
     // Clamped, and full when nothing is left either way, rather than trusting the flag: a
     // capacity edited down below what is already booked would otherwise offer "-1 backup
     // places". No real place and no backup place is full, whatever else was reported.
     var bleft = Math.max(0, backup - waiting);
-    if (bleft === 0) return { text: "Every place has been taken.", blocked: true, gone: true };
+    if (bleft === 0) return { ar: "اكتملت جميع المقاعد", text: "Every place has been taken.", blocked: true, gone: true };
     // "8 places taken" and then a backup place is not a rejection — say plainly that this is
     // the reserve list, or somebody signs up believing they are in.
-    return { text: "All " + slots + " places are taken. " +
+    return { ar: "اكتملت المقاعد الـ " + slots + ". مقاعد الاحتياط المتبقية: " + bleft + "، وستكون على قائمة الاحتياط", text: "All " + slots + " places are taken. " +
                    (bleft === 1 ? "1 backup place left" : bleft + " backup places left") +
                    " — you would be on the backup list.",
              blocked: false, gone: true };
@@ -2116,14 +2116,14 @@
   function alreadyText(mine) {
     if (!mine) return null;
     if (mine.slot === "confirmed") {
-      return { head: "You already have a place",
+      return { headAr: "لديك مقعد مسبقاً", bodyAr: "هذا الرابط مسجَّل من هذا الهاتف ومقعدك مؤكد. إذا لم تستطع الحضور تواصل مع فيصل أو وليد.", head: "You already have a place",
                body: "This link is already signed up from this phone, and your place is confirmed. If you cannot make it, contact Faisal or Waleed so they can give the place to someone else." };
     }
     if (mine.slot === "backup") {
-      return { head: "You are already on the backup list",
+      return { headAr: "أنت على قائمة الاحتياط مسبقاً", bodyAr: "هذا الرابط مسجَّل من هذا الهاتف. اكتملت المقاعد وأنت على قائمة الاحتياط، وإذا انسحب أحد تأخذ مكانه وسنخبرك.", head: "You are already on the backup list",
                body: "This link is already signed up from this phone. Every place was taken, so you are on the backup list — if someone drops out you take their place, and you will be told." };
     }
-    return { head: "You have already signed up",
+    return { headAr: "سجّلت مسبقاً", bodyAr: "هذا الرابط مسجَّل من هذا الهاتف.", head: "You have already signed up",
              body: "This link is already signed up from this phone." };
   }
   function showClosed(head, body) {
@@ -2143,7 +2143,7 @@
       (rows.length ? "<dl>" + rows.map(function (r) {
         return "<dt>" + esc(r.label) + "</dt><dd>" + esc(fmtParentValue(r)) + "</dd>";
       }).join("") + "</dl>" : "") +
-      (st ? '<div class="slots' + (st.gone ? " gone" : "") + '">' + esc(st.text) + "</div>" : "");
+      (st ? '<div class="slots' + (st.gone ? " gone" : "") + '">' + esc((st.ar ? st.ar + " · " : "") + st.text) + "</div>" : "");
     box.style.display = "block";
   }
 
@@ -2166,7 +2166,7 @@
   function buildCombo(f, options, onChange) {
     var box = document.createElement("div"); box.className = "combo";
     var input = document.createElement("input"); input.type = "text"; input.className = "combo-input"; input.id = "fld-" + f.id;
-    input.setAttribute("autocomplete", "off"); input.setAttribute("role", "combobox"); input.placeholder = "Type to search…";
+    input.setAttribute("autocomplete", "off"); input.setAttribute("role", "combobox"); input.placeholder = "اكتب للبحث · Type to search";
     var list = document.createElement("div"); list.className = "combo-list";
     box.appendChild(input); box.appendChild(list);
     var value = "", hi = -1, typing = false, filtered = options.slice();
@@ -2510,7 +2510,7 @@
         // better than an empty box, which reads as a page that failed to load.
         var rnone = document.createElement("div");
         rnone.className = "combo-empty";
-        rnone.textContent = "Nothing is open for signup at the moment. Please check back later.";
+        rnone.textContent = "لا يوجد تسجيل مفتوح حالياً، عُد لاحقاً · Nothing is open for signup at the moment. Please check back later.";
         rbox.appendChild(rnone);
       }
       ropts.forEach(function (o) {
@@ -2632,7 +2632,7 @@
                       setDraft: function (v) { rval = v == null ? null : String(v); rpaint(); } });
     } else if (f.type === "yesno") {
       var sel = document.createElement("select"); sel.id = id;
-      var opt0 = document.createElement("option"); opt0.value = ""; opt0.textContent = "اختر / Select…"; sel.appendChild(opt0);
+      var opt0 = document.createElement("option"); opt0.value = ""; opt0.textContent = "اختر / Select"; sel.appendChild(opt0);
       [{ en: "Yes", ar: "نعم" }, { en: "No", ar: "لا" }].forEach(function (o) {
         var op = document.createElement("option"); op.value = o.en; op.textContent = o.ar + " / " + o.en; sel.appendChild(op);
       });
@@ -2739,14 +2739,14 @@
       // Plural, because a question takes up to MAX_FILES of them. "Choose photos" is also the
       // only thing on the page that tells somebody they MAY attach more than one — a person
       // who reads "Choose photo" picks one and never finds out.
-      var pickTxt = isFile ? "Choose files" : (isMedia ? "Choose photos or videos" : "Choose photos");
-      var noneTxt = (isMedia || isFile) ? "No files chosen" : "No photos chosen";
+      var pickTxt = isFile ? "اختر ملفات · Choose files" : (isMedia ? "اختر صوراً أو فيديو · Choose photos or videos" : "اختر صوراً · Choose photos");
+      var noneTxt = (isMedia || isFile) ? "لم تُختر ملفات · No files chosen" : "لم تُختر صور · No photos chosen";
       // What to call one of them in a count: "3 photos", but "3 files" once a video or any
       // file type is allowed, because "3 photos" over two videos is simply wrong.
-      var oneWord = (isFile || isMedia) ? "file" : "photo";
-      var baseHint = isMedia ? "Photos or videos, up to " + mbText(cap) + " each — you can choose several."
-        : isFile ? "Files, up to " + mbText(cap) + " each — you can choose several."
-        : "You can choose several photos, up to " + mbText(cap) + " each.";
+      var oneWord = (isFile || isMedia) ? "file" : "photo", oneAr = (isFile || isMedia) ? "ملف" : "صورة";
+      var baseHint = isMedia ? "صور أو فيديو، حتى " + mbText(cap) + " لكل ملف، ويمكنك اختيار أكثر من واحد · Photos or videos, up to " + mbText(cap) + " each — you can choose several."
+        : isFile ? "ملفات، حتى " + mbText(cap) + " لكل ملف، ويمكنك اختيار أكثر من واحد · Files, up to " + mbText(cap) + " each — you can choose several."
+        : "يمكنك اختيار عدة صور، حتى " + mbText(cap) + " لكل صورة · You can choose several photos, up to " + mbText(cap) + " each.";
       var frow = document.createElement("div"); frow.className = "file-row"; frow.id = "row-" + f.id;
       frow.innerHTML = '<button type="button" class="file-btn">' + esc(pickTxt) + '</button><span class="file-check">✓</span><span class="file-name">' + esc(noneTxt) + '</span>';
       var fin = document.createElement("input"); fin.type = "file";
@@ -2757,7 +2757,7 @@
       // Said once something is chosen, because a second pick now ADDS to the selection. The
       // old label was "Change", which was honest about a picker that replaced everything and
       // is what made a photo attached by mistake look permanent.
-      var addTxt = isFile ? "Add files" : (isMedia ? "Add photos or videos" : "Add photos");
+      var addTxt = isFile ? "أضف ملفات · Add files" : (isMedia ? "أضف صوراً أو فيديو · Add photos or videos" : "أضف صوراً · Add photos");
       var ftiles = document.createElement("div"); ftiles.className = "file-tiles";
       var fhint = document.createElement("div"); fhint.className = "hint";
       fhint.textContent = baseHint;
@@ -2822,7 +2822,7 @@
         // this upload finishes at all, and eight filenames do not fit anyway.
         fnm.textContent = !files.length ? noneTxt
           : files.length === 1 ? files[0].name + " · " + sizeText(files[0].size)
-          : files.length + " " + oneWord + "s · " + sizeText(total);
+          : files.length + " " + oneAr + " · " + files.length + " " + oneWord + "s · " + sizeText(total);
         fchk.style.display = (files.length && !overCap) ? "flex" : "none";
         fbtn.textContent = files.length ? addTxt : pickTxt;
         // Said now rather than after Submit: uploading 80 MB on shop wifi and being refused at
@@ -2855,11 +2855,11 @@
         // mistake worth colouring red — it is a phone picker handing back a selection that
         // was already ticked — but saying nothing at all looks like the pick did nothing.
         if (res.over) {
-          note = MAX_FILES + " " + oneWord + "s at most, so " + res.over + " of them " +
+          note = "الحد الأقصى " + MAX_FILES + "، لم تتم إضافة " + res.over + " · " + MAX_FILES + " " + oneWord + "s at most, so " + res.over + " of them " +
                  (res.over === 1 ? "was" : "were") + " not added.";
           noteBad = true;
         } else if (res.dupes) {
-          note = res.dupes === 1 ? "That one is already attached." : "Those are already attached.";
+          note = "مُرفق من قبل · " + (res.dupes === 1 ? "That one is already attached." : "Those are already attached.");
           noteBad = false;
         } else {
           note = ""; noteBad = false;
@@ -2881,7 +2881,7 @@
         },
         validate: function () { return !overCap && (!f.required || picked.length > 0); },
         badMsg: function () {
-          return overCap ? "A " + oneWord + " is larger than " + mbText(cap) + ". Please remove it." : "";
+          return overCap ? "يوجد ملف أكبر من " + mbText(cap) + "، يرجى حذفه · A " + oneWord + " is larger than " + mbText(cap) + ". Please remove it." : "";
         }
       });
     } else if (f.type === "link") {
@@ -2894,7 +2894,7 @@
       a.className = "form-link";
       // Never the address itself: a customer is shown a button, not a URL. Text that is just
       // the URL (what an import leaves behind) counts as no text.
-      var shown = lo.text && !/^\s*(https?:)?\/\//i.test(lo.text) ? lo.text : "Next";
+      var shown = lo.text && !/^\s*(https?:)?\/\//i.test(lo.text) ? lo.text : "التالي · Next";
       a.appendChild(document.createTextNode(shown));
       if (lo.text_ar) { var s = document.createElement("span"); s.className = "ar"; s.dir = "rtl"; s.textContent = " / " + lo.text_ar; a.appendChild(s); }
       wrap.appendChild(a);
@@ -3067,8 +3067,8 @@
       // looks stuck. The count is the difference between waiting and pressing Submit again,
       // and pressing again is what turned a slow submission into one that never landed.
       btn.textContent = (upTotal > 1 && upDone < upTotal)
-        ? "Uploading photo " + (upDone + 1) + " of " + upTotal + "…"
-        : "Submitting…";
+        ? "جارٍ رفع الصورة " + (upDone + 1) + " من " + upTotal + " · Uploading photo " + (upDone + 1) + " of " + upTotal + "…"
+        : "جارٍ الإرسال… · Submitting…";
     })).then(function (results) {
       var data = {};
       controls.forEach(function (c) {
@@ -3109,13 +3109,13 @@
         // Nothing was written. Saying "received" would be a lie, and saying nothing would
         // leave them wondering whether the second attempt took a second place.
         var al = alreadyText({ slot: slot });
-        box.querySelector("h2").textContent = al.head;
-        box.querySelector("p").textContent = al.body + " Nothing was added — you still have exactly one place.";
+        box.querySelector("h2").textContent = al.headAr + " · " + al.head;
+        box.querySelector("p").textContent = al.bodyAr + " لم يُضف شيء، وما زال لك مقعد واحد فقط. · " + al.body + " Nothing was added — you still have exactly one place.";
       } else if (slot === "confirmed" || slot === "backup") {
-        box.querySelector("h2").textContent = slot === "confirmed" ? "You have a place" : "You are on the backup list";
+        box.querySelector("h2").textContent = slot === "confirmed" ? "لديك مقعد · You have a place" : "أنت على قائمة الاحتياط · You are on the backup list";
         box.querySelector("p").textContent = slot === "confirmed"
-          ? "Your place is confirmed. The details are in the message above — please keep this link."
-          : "Every place is taken, so you are on the backup list. If someone drops out you take their place, and you will be told.";
+          ? "مقعدك مؤكد، احتفظ بهذا الرابط. · Your place is confirmed. The details are in the message above — please keep this link."
+          : "اكتملت المقاعد وأنت على قائمة الاحتياط. إذا انسحب أحد تأخذ مكانه وسنخبرك. · Every place is taken, so you are on the backup list. If someone drops out you take their place, and you will be told.";
       }
       if (thanksText && !already) {
         box.querySelector("h2").textContent = "تم الاستلام · Received";
@@ -3141,16 +3141,16 @@
       // photos that have not gone up yet, so telling them to wait is telling them something
       // true. Saying "try again" with no wait is what produced the 2026-08-23 retry storm.
       var upStatus = err && err.status;
-      msg.textContent = err && err.tooBig ? "A file is larger than " + mbText(err.cap || MAX_BYTES) + ". Please choose a smaller one."
-        : (upStatus === 429 || /upload_failed_429/.test(m)) ? "Too many photos are going up from here at the moment. Wait a minute, then press Submit again: the photos that already uploaded are not sent twice."
+      msg.textContent = err && err.tooBig ? "يوجد ملف أكبر من " + mbText(err.cap || MAX_BYTES) + "، اختر ملفاً أصغر · A file is larger than " + mbText(err.cap || MAX_BYTES) + ". Please choose a smaller one."
+        : (upStatus === 429 || /upload_failed_429/.test(m)) ? "عدد كبير من الصور يُرفع الآن. انتظر دقيقة ثم اضغط إرسال مرة أخرى · Too many photos are going up from here at the moment. Wait a minute, then press Submit again: the photos that already uploaded are not sent twice."
         // Only when there were photos: a submission with no upload in it that fails on the
         // network must not be reported as a photo problem.
-        : (toUpload.length && (upStatus === 408 || (!upStatus && /upload|fetch|network|load failed/i.test(m)))) ? "A photo stopped uploading, most likely the connection. Press Submit again when the signal is better: the photos that already uploaded are not sent twice."
-        : /images_only/i.test(m) ? "Videos can't be uploaded on this form yet. Please choose a photo, or tell whoever sent you this link."
-        : /too_large/i.test(m) ? "That file is too large to upload. Please choose a smaller one, or a shorter video."
-        : /is full/i.test(m) ? "The last place was taken while you were filling this in. Nothing was submitted."
-        : /not open for signups/i.test(m) ? "This has just closed for signups. Nothing was submitted."
-        : "Couldn't submit — please try again, or contact us if it keeps happening.";
+        : (toUpload.length && (upStatus === 408 || (!upStatus && /upload|fetch|network|load failed/i.test(m)))) ? "توقف رفع صورة، غالباً بسبب الاتصال. اضغط إرسال مرة أخرى عند تحسن الإشارة · A photo stopped uploading, most likely the connection. Press Submit again when the signal is better: the photos that already uploaded are not sent twice."
+        : /images_only/i.test(m) ? "لا يمكن رفع الفيديو في هذا النموذج. اختر صورة · Videos can't be uploaded on this form yet. Please choose a photo, or tell whoever sent you this link."
+        : /too_large/i.test(m) ? "الملف أكبر من المسموح، اختر ملفاً أصغر · That file is too large to upload. Please choose a smaller one, or a shorter video."
+        : /is full/i.test(m) ? "أُخذ آخر مقعد أثناء تعبئتك للنموذج ولم يُرسل شيء · The last place was taken while you were filling this in. Nothing was submitted."
+        : /not open for signups/i.test(m) ? "أُغلق التسجيل للتو ولم يُرسل شيء · This has just closed for signups. Nothing was submitted."
+        : "تعذّر الإرسال، حاول مرة أخرى أو تواصل معنا إذا تكرر · Couldn't submit — please try again, or contact us if it keeps happening.";
       if (window.console) console.error(err);
     });
   }
@@ -3250,7 +3250,7 @@
           document.getElementById("form-title").innerHTML = "<bdi>" + esc(table.name) + "</bdi>";
           document.getElementById("head").style.display = "block";
           if (parent) renderParent(parent);
-          showClosed(al.head, al.body);
+          showClosed(al.headAr + " · " + al.head, al.bodyAr + " · " + al.body);
           return;
         }
         var fieldsReady = db.from("app_fields").select("*").eq("table_id", table.id).order("position", { ascending: true });
@@ -3285,10 +3285,10 @@
             document.getElementById("form-title").innerHTML = "<bdi>" + esc(table.name) + "</bdi>";
             document.getElementById("head").style.display = "block";
             renderParent(parent);
-            showClosed(slots && !slots.open ? "Not open for signups" : "No places left",
+            showClosed(slots && !slots.open ? "التسجيل غير مفتوح · Not open for signups" : "لا مقاعد متبقية · No places left",
               slots && !slots.open
-                ? "This is not taking signups at the moment. Please check with whoever sent you the link."
-                : "Every place, including the backup places, has been taken.");
+                ? "التسجيل غير متاح حالياً، راجع من أرسل لك الرابط. · This is not taking signups at the moment. Please check with whoever sent you the link."
+                : "اكتملت جميع المقاعد بما فيها الاحتياط. · Every place, including the backup places, has been taken.");
             return;
           }
           init(table, fRes.data || []);

@@ -63,7 +63,7 @@ function run() {
   function last() { var c = window.__calls.filter(function (x) { return x.name === 'submit_job_application'; }); return c[c.length - 1]; }
 
   var hl = $('how_found').closest('.field').querySelector('label');
-  say('saved wording replaces the question', hl.textContent.trim().indexOf('Where did you hear about us? / من وين سمعت عنا؟') === 0, hl.textContent);
+  say('saved wording replaces the question', hl.textContent.trim().indexOf('من وين سمعت عنا؟ / Where did you hear about us?') === 0, hl.textContent);
   say('saved answers replace the dropdown', [].map.call($('how_found').options, function (o) { return o.value; }).join('|') === '|Instagram|Friend',
       [].map.call($('how_found').options, function (o) { return o.value; }).join('|'));
   say('a draft answer from the saved list survives the reload', $('how_found').value === 'Friend', $('how_found').value);

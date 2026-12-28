@@ -216,9 +216,9 @@ t('a preview URL is handed back when its tile goes away', () => {
 // "Change photos" was the honest label for a picker that replaced everything. It is the
 // wrong word now, and the wrong word is what made people think a mistake was permanent.
 t('the button offers to add once something is chosen', () => {
-  assert.ok(/"Add photos"/.test(PUB_SRC) && /"Add files"/.test(PUB_SRC),
+  assert.ok(/Add photos"/.test(PUB_SRC) && /Add files"/.test(PUB_SRC),
     'a second pick adds to the selection, so the button must say add');
-  assert.ok(!/"Change photos"/.test(PUB_SRC) && !/"Change files"/.test(PUB_SRC),
+  assert.ok(!/Change photos"/.test(PUB_SRC) && !/Change files"/.test(PUB_SRC),
     'the replacing behaviour is gone, so its label must go with it');
 });
 // The old message named the offending file in prose. With ten tiles on screen, pointing at

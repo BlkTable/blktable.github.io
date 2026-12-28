@@ -152,7 +152,7 @@ const DRIVER = `<script>
       say('/apply: the photo came back on its own', nm.textContent.indexOf('me.jpg') === 0, nm.textContent);
       say('/apply: the row is ticked', document.getElementById('file-check').style.display === 'flex');
       say('/apply: and offers to change it rather than choose one',
-          document.getElementById('file-btn').textContent === 'Change photo', document.getElementById('file-btn').textContent);
+          document.getElementById('file-btn').textContent === 'تغيير الصورة · Change photo', document.getElementById('file-btn').textContent);
       var held = null;
       try { held = chosenPhoto(); } catch (e) {}
       say('/apply: the form is holding the real file, which is what Submit uploads',
