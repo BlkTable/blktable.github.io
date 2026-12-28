@@ -363,7 +363,7 @@
         var sr = lab.querySelector(".req");
         if (!sr) { sr = document.createElement("span"); sr.className = "req"; sr.textContent = "*"; lab.appendChild(document.createTextNode(" ")); lab.appendChild(sr); }
         sr.style.display = o.required ? "" : "none";
-        if (el && el.placeholder === "Optional" && o.required) el.placeholder = "";
+        if (el && el.placeholder === "اختياري · Optional" && o.required) el.placeholder = "";
       }
       if (el && el.tagName === "SELECT" && Array.isArray(o.choices) && o.choices.length) {
         var keep = el.value;

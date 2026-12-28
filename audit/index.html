@@ -258,6 +258,14 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px #d8f25e;outline:non
 #gate{box-shadow:none;border:1px solid #e5e7eb}
 #gate .btn{background:#0a0a0a;color:#fff;border:0;box-shadow:none;transform:none}
 #gate input{border:1px solid #e5e7eb}
+  /* Phone (Anan 2026-12-27): every tap target at least 44px, and form controls at 16px so an
+     iPhone does not zoom in on focus. One block, so the desktop density above is untouched. */
+  @media (max-width: 720px) {
+    button, select, textarea, [role="tab"],
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not([type="color"]) { min-height: 44px !important; }
+    input, select, textarea { font-size: 16px !important; }
+    .tabs button { min-width: 44px !important; }
+  }
 </style>
 </head>
 <body>
