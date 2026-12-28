@@ -2253,7 +2253,7 @@
   :root[data-theme="light"] .modal-overlay .modal {
     background: #ffffff; border: 1.5px solid #111111; box-shadow: 5px 5px 0 #111111; }
   :root[data-theme="light"] .modal-overlay .modal { box-shadow: 8px 8px 0 #111111; }
-  :root[data-theme="light"] #app .home-card:hover { background: #d8f25e; transform: translate(-2px, -2px); box-shadow: 7px 7px 0 #111111; }
+  :root[data-theme="light"] #app .home-card:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 #111111; }
   :root[data-theme="light"] #app .section-title::before { background: #ff7a3d; border-color: #111111; }
   :root[data-theme="light"] #app .ja-title, :root[data-theme="light"] .modal-overlay .m-name { letter-spacing: -0.04em; }
 
@@ -2287,10 +2287,10 @@
     border-color: #111111; box-shadow: 0 0 0 3px #d8f25e; outline: none; }
   :root[data-theme="light"] input[type=checkbox], :root[data-theme="light"] input[type=radio] { accent-color: #111111; }
 
-  /* status: lime done, fire waiting, red late, pink the customer's side */
+  /* status: lime done, peach waiting, red late, pink the customer's side (Anan 2026-12-27: lime and peach mean only that) */
   :root[data-theme="light"] .pill.good, :root[data-theme="light"] .score-pill.good, :root[data-theme="light"] .scorechip.good { --chip-dark: #111111; --chip-light: #d8f25e; }
   :root[data-theme="light"] .score-pill.ok, :root[data-theme="light"] .scorechip.ok { --chip-dark: #111111; --chip-light: #ecf8b0; }
-  :root[data-theme="light"] .pill.warn, :root[data-theme="light"] .score-pill.warn, :root[data-theme="light"] .scorechip.warn { --chip-dark: #111111; --chip-light: #ff7a3d; }
+  :root[data-theme="light"] .pill.warn, :root[data-theme="light"] .score-pill.warn, :root[data-theme="light"] .scorechip.warn { --chip-dark: #111111; --chip-light: #ffcda8; }
   :root[data-theme="light"] .pill.bad, :root[data-theme="light"] .score-pill.bad, :root[data-theme="light"] .scorechip.bad { --chip-dark: #ffffff; --chip-light: #e11d48; }
   :root[data-theme="light"] .pill.good, :root[data-theme="light"] .pill.warn, :root[data-theme="light"] .pill.bad { border: 1.5px solid #111111; }
 
@@ -15946,10 +15946,19 @@
       });
       document.getElementById("ra-add").addEventListener("click", function () {
         var role = document.getElementById("ra-role").value, lvl = document.getElementById("ra-level").value;
-        db.from("role_access").upsert({ krom_role: role, table_key: document.getElementById("ra-table").value,
-          can_edit: lvl !== "view", can_manage: lvl === "manage", staff_fields_only: lvl === "staff", shops: document.getElementById("ra-shops").value }).then(function (x) {
-          if (x.error) { window.alert("Could not add: " + x.error.message); return; }
-          resyncRole(role).then(function () { renderRolesManager(); loadUsers(); });
+        var tsel = document.getElementById("ra-table"), tkey = tsel.value, tname = tsel.options[tsel.selectedIndex].text, shops = document.getElementById("ra-shops").value;
+        // Say how many people this reaches before it saves (Anan 2026-12-27: operations alone can be 19).
+        // Only people who have signed in with KROM+ are known here; the rest get it at their next sign-in.
+        db.from("profiles").select("id", { count: "exact", head: true }).eq("krom_role", role).then(function (c) {
+          var n = c && !c.error && typeof c.count === "number" ? c.count : null;
+          if (!window.confirm("Open \u201c" + tname + "\u201d for every " + role + "?\n\n" +
+            (n === null ? "Could not count them." : n + (n === 1 ? " person" : " people") + " with this role have signed in with KROM+ so far and get it now.") +
+            "\nEveryone else with this role gets it at their next KROM+ sign-in.")) return;
+          db.from("role_access").upsert({ krom_role: role, table_key: tkey,
+            can_edit: lvl !== "view", can_manage: lvl === "manage", staff_fields_only: lvl === "staff", shops: shops }).then(function (x) {
+            if (x.error) { window.alert("Could not add: " + x.error.message); return; }
+            resyncRole(role).then(function () { renderRolesManager(); loadUsers(); });
+          });
         });
       });
       renderNamedLists(box);
