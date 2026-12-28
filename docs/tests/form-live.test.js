@@ -166,6 +166,7 @@ t('the app quotes the words the visitor actually sees', () => {
   // dead link should be able to search for the same phrase in both
   const heading = fs.readFileSync('f/index.html', 'utf8').match(/<h2>([^<]*not found[^<]*)<\/h2>/i);
   assert.ok(heading, 'could not find the not-found heading in f/index.html');
+  heading[1] = heading[1].split(' · ').pop();
   assert.ok(SRC.indexOf(heading[1]) !== -1,
     'index.html never mentions "' + heading[1] + '", the message a visitor to a dead link gets');
 });

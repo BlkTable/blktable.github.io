@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -318,21 +318,21 @@
       <div class="card" id="card" style="display:none;">
         <form id="form" novalidate>
           <div class="draft-note" id="draft-note">
-            <span id="draft-note-en"></span>
             <span class="ar" id="draft-note-ar" dir="rtl"></span>
-            <button type="button" id="draft-clear">Start over · ابدأ من جديد</button>
+            <span id="draft-note-en" dir="ltr"></span>
+            <button type="button" id="draft-clear">ابدأ من جديد · Start over</button>
           </div>
           <!-- The running score, hidden until the table is scored AND something is answered.
                A form that opens with "0%" reads as a verdict rather than a tally. -->
           <div class="sc-live" id="sc-live" style="display:none"></div>
           <div id="fields"></div>
-          <button type="button" class="submit" id="submit-btn">Submit</button>
+          <button type="button" class="submit" id="submit-btn">إرسال · Submit</button>
           <div class="form-msg" id="form-msg"></div>
         </form>
       </div>
-      <div class="card success" id="success"><div class="check">✓</div><h2>Received</h2><p>Thank you! Your submission has been recorded.</p></div>
-      <div class="card notfound" id="notfound"><h2>Form not found</h2><p>This form link is invalid or no longer active.</p></div>
-      <div class="card notfound" id="loadfail"><h2>Couldn’t load this form</h2><p>Your connection may have dropped. Please try again.</p><button type="button" class="submit" id="loadfail-retry">Try again</button></div>
+      <div class="card success" id="success"><div class="check">✓</div><h2>تم الاستلام · Received</h2><p>شكراً لك! تم تسجيل إجابتك.<br><bdi>Thank you! Your submission has been recorded.</bdi></p></div>
+      <div class="card notfound" id="notfound"><h2>الرابط غير متاح · Form not found</h2><p>رابط هذا النموذج غير صحيح أو لم يعد فعّالاً.<br><bdi>This form link is invalid or no longer active.</bdi></p></div>
+      <div class="card notfound" id="loadfail"><h2>تعذّر تحميل النموذج · Couldn’t load this form</h2><p>ربما انقطع الاتصال. حاول مرة أخرى.<br><bdi>Your connection may have dropped. Please try again.</bdi></p><button type="button" class="submit" id="loadfail-retry">حاول مرة أخرى · Try again</button></div>
       <div class="card notfound" id="closed"><h2 id="closed-h">No places left</h2><p id="closed-p">Every place has been taken.</p></div>
     </div>
   </div>
@@ -1364,28 +1364,25 @@
   function answerChanged() { applyConditions(); paintScores(); applyBranchScope(); syncPrefillNote(); }
 
   function labelHtml(f) {
-    var ar = f.label_ar ? ' <span class="ar">/ ' + esc(f.label_ar) + '</span>' : "";
+    // Arabic first; bdi keeps an English label's punctuation in place on a right-to-left page.
+    var lab = f.label_ar ? esc(f.label_ar) + ' <span class="ar">/ <bdi>' + esc(f.label) + '</bdi></span>' : '<bdi>' + esc(f.label) + '</bdi>';
     var req = f.required ? ' <span class="req">*</span>' : "";
     // An empty chip, hidden until the question is answered, so paintScores has somewhere to
     // write and the label does not reflow when the first answer arrives.
     var sc = (scorerMap && scorerMap[f.id]) ? ' <span class="qp" id="sc-' + esc(f.id) + '" style="display:none"></span>' : "";
-    return esc(f.label) + ar + req + sc;
+    return lab + req + sc;
   }
 
   // Optional bilingual intro shown under the title, from app_tables.config.intro = {en, ar}.
   // intro.rtl turns the whole page right to left with the Submit button in Arabic;
   // intro.thanks replaces the stock "Thank you" screen.
-  var submitLabel = "Submit", thanksText = "";
+  var submitLabel = "إرسال · Submit", thanksText = "";
   function renderIntro(intro) {
     var box = document.getElementById("form-intro"); if (!box) return;
-    if (intro && intro.rtl) {
-      document.documentElement.dir = "rtl"; document.documentElement.lang = "ar";
-      submitLabel = "إرسال"; document.getElementById("submit-btn").textContent = submitLabel;
-    }
     thanksText = (intro && intro.thanks || "").trim();
     var en = (intro && intro.en || "").trim(), ar = (intro && intro.ar || "").trim();
     if (!en && !ar) { box.style.display = "none"; return; }
-    box.innerHTML = (en ? "<p>" + esc(en) + "</p>" : "") + (ar ? '<p class="ar" dir="rtl">' + esc(ar) + "</p>" : "");
+    box.innerHTML = (ar ? '<p class="ar" dir="rtl">' + esc(ar) + "</p>" : "") + (en ? '<p dir="ltr" style="text-align:left">' + esc(en) + "</p>" : "");
     box.style.display = "block";
   }
 
@@ -2162,7 +2159,7 @@
   function countryNameFor(code) {
     var c = COUNTRY_ROWS.filter(function (x) { return x.code === code; })[0];
     if (!c) return code;
-    return c.name_en + (c.name_ar ? " / " + c.name_ar : "");
+    return (c.name_ar ? c.name_ar + " / " : "") + c.name_en;
   }
   // Searchable single-select. options: [{value,label}]. onChange(value) fires whenever the choice settles.
   // Returns {wrap, input, getValue, setValue}.
@@ -2397,7 +2394,7 @@
       BRANCHES.filter(function (b) { return (b.list_key || "jo") === lk && b.is_active !== false; })
         .sort(function (a, b) { return (a.position || 0) - (b.position || 0); })
         .forEach(function (b) {
-          out.push({ value: b.name, label: b.name + (b.name_ar ? " / " + b.name_ar : "") + (cn ? " — " + cn : "") });
+          out.push({ value: b.name, label: (b.name_ar ? b.name_ar + " / " : "") + b.name + (cn ? " — " + cn : "") });
         });
     });
     return out;
@@ -2482,7 +2479,7 @@
         var cb = document.createElement("input");
         cb.type = "checkbox"; cb.value = v;
         l.appendChild(cb);
-        l.appendChild(document.createTextNode(" " + v + (arv ? " / " + arv : "")));
+        l.appendChild(document.createTextNode(" " + (arv ? arv + " / " : "") + v));
         box.appendChild(l);
       });
       wrap.appendChild(box);
@@ -2548,14 +2545,14 @@
         var v = typeof o === "string" ? o : o.en;
         var arv = typeof o === "string" ? "" : (o.ar || "");
         if (o && o.other) otherVals[v] = true;      // this choice opens a free-text box
-        return { value: v, label: v + (arv ? " / " + arv : "") };
+        return { value: v, label: (arv ? arv + " / " : "") + v };
       });
       var hasOther = Object.keys(otherVals).length > 0;
       var otherWrap = null, otherInp = null;
       if (hasOther) {
         otherWrap = document.createElement("div"); otherWrap.className = "other-box"; otherWrap.style.display = "none";
         otherInp = document.createElement("textarea"); otherInp.id = id + "-other"; otherInp.rows = 1;
-        otherInp.placeholder = "Tell us / احكيلنا";
+        otherInp.placeholder = "احكيلنا / Tell us";
         growTextarea(otherInp, false);
         otherWrap.appendChild(otherInp);
       }
@@ -2635,9 +2632,9 @@
                       setDraft: function (v) { rval = v == null ? null : String(v); rpaint(); } });
     } else if (f.type === "yesno") {
       var sel = document.createElement("select"); sel.id = id;
-      var opt0 = document.createElement("option"); opt0.value = ""; opt0.textContent = "Select… / اختر"; sel.appendChild(opt0);
+      var opt0 = document.createElement("option"); opt0.value = ""; opt0.textContent = "اختر / Select…"; sel.appendChild(opt0);
       [{ en: "Yes", ar: "نعم" }, { en: "No", ar: "لا" }].forEach(function (o) {
-        var op = document.createElement("option"); op.value = o.en; op.textContent = o.en + " / " + o.ar; sel.appendChild(op);
+        var op = document.createElement("option"); op.value = o.en; op.textContent = o.ar + " / " + o.en; sel.appendChild(op);
       });
       wrap.appendChild(sel);
       controls.push({ f: f, el: sel, validate: function () { return !f.required || sel.value !== ""; }, value: function () { return sel.value || null; },
@@ -2646,11 +2643,11 @@
       var row = document.createElement("div"); row.className = "phone-row";
       row.innerHTML = '<div class="cc-picker">' +
         '<button type="button" class="cc-btn" aria-haspopup="listbox"><img class="cc-flag" alt=""><span class="cc-dial"></span><span class="cc-caret">▾</span></button>' +
-        '<div class="cc-menu"><input type="text" class="cc-search" placeholder="Search country or code… / ابحث" autocomplete="off">' +
-        '<ul class="cc-list" role="listbox"></ul><div class="cc-empty" hidden>No matches / لا نتائج</div></div>' +
+        '<div class="cc-menu"><input type="text" class="cc-search" placeholder="ابحث / Search country or code…" autocomplete="off">' +
+        '<ul class="cc-list" role="listbox"></ul><div class="cc-empty" hidden>لا نتائج / No matches</div></div>' +
         '</div><input type="tel" inputmode="numeric" id="' + id + '">';
       wrap.appendChild(row);
-      var hint = document.createElement("div"); hint.className = "hint"; hint.textContent = "We may contact you on WhatsApp."; wrap.appendChild(hint);
+      var hint = document.createElement("div"); hint.className = "hint"; hint.textContent = "قد نتواصل معك عبر واتساب · We may contact you on WhatsApp."; wrap.appendChild(hint);
       var btn = row.querySelector(".cc-btn"), menu = row.querySelector(".cc-menu"),
           flag = row.querySelector(".cc-flag"), dial = row.querySelector(".cc-dial"),
           picker = row.querySelector(".cc-picker"), local = row.querySelector("input[type=tel]"),
@@ -2931,7 +2928,7 @@
   function init(table, fields) {
     currentTable = table;
     document.getElementById("loading").style.display = "none";
-    document.getElementById("form-title").innerHTML = esc(table.name) + (table.name_ar ? ' <span style="color:var(--muted);font-weight:600;">· ' + esc(table.name_ar) + "</span>" : "");
+    document.getElementById("form-title").innerHTML = table.name_ar ? esc(table.name_ar) + ' <span style="color:var(--muted);font-weight:600;">· <bdi>' + esc(table.name) + "</bdi></span>" : "<bdi>" + esc(table.name) + "</bdi>";
     document.getElementById("head").style.display = "block";
     renderIntro(table.config && table.config.intro);
     document.getElementById("card").style.display = "block";
@@ -3046,9 +3043,9 @@
     // "Please fill in the highlighted fields" is wrong for a file that is simply too big —
     // nothing is missing, and telling somebody to fill in a question they answered sends them
     // looking for the wrong problem.
-    if (firstBad) { msg.textContent = (firstBad.badMsg && firstBad.badMsg()) || "Please fill in the highlighted fields."; if (firstBad.el.scrollIntoView) firstBad.el.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    if (firstBad) { msg.textContent = (firstBad.badMsg && firstBad.badMsg()) || "يرجى تعبئة الحقول المظلّلة · Please fill in the highlighted fields."; if (firstBad.el.scrollIntoView) firstBad.el.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
 
-    btn.disabled = true; btn.textContent = "Submitting…";
+    btn.disabled = true; btn.textContent = "جارٍ الإرسال… · Submitting…";
     var photoCtls = controls.filter(function (c) { return c.isPhoto && ctlVisible(c) && c.files().length; });
     // Checked before anything is uploaded, not per lane: a file over the ceiling is refused at
     // the end whatever we do, so there is no reason to spend the other uploads first.
@@ -3121,7 +3118,7 @@
           : "Every place is taken, so you are on the backup list. If someone drops out you take their place, and you will be told.";
       }
       if (thanksText && !already) {
-        box.querySelector("h2").textContent = document.documentElement.dir === "rtl" ? "تم الاستلام" : "Received";
+        box.querySelector("h2").textContent = "تم الاستلام · Received";
         box.querySelector("p").textContent = thanksText;
       }
       document.getElementById("card").style.display = "none";
@@ -3250,7 +3247,7 @@
         // already has a place must never be shown a form or told there is no room.
         var al = alreadyText(mine);
         if (al) {
-          document.getElementById("form-title").innerHTML = esc(table.name);
+          document.getElementById("form-title").innerHTML = "<bdi>" + esc(table.name) + "</bdi>";
           document.getElementById("head").style.display = "block";
           if (parent) renderParent(parent);
           showClosed(al.head, al.body);
@@ -3285,7 +3282,7 @@
           if (st && st.blocked) {
             // The details still show: somebody who arrives late should see WHICH event they
             // missed, not a bare refusal.
-            document.getElementById("form-title").innerHTML = esc(table.name);
+            document.getElementById("form-title").innerHTML = "<bdi>" + esc(table.name) + "</bdi>";
             document.getElementById("head").style.display = "block";
             renderParent(parent);
             showClosed(slots && !slots.open ? "Not open for signups" : "No places left",

@@ -206,7 +206,7 @@ t('shops keep the order the Countries manager put them in', () => {
 t('two lists label each shop with its country; one list does not', () => {
   // The control is a type-to-search box, so the country goes in the TEXT — typing "leb"
   // narrows to Lebanon's shops. A heading would be invisible the moment anyone typed.
-  assert.ok(/— Jordan /.test(asW(F.branchOptionsFor(twoCountry, null))[0].label));
+  assert.ok(/— .*Jordan/.test(asW(F.branchOptionsFor(twoCountry, null))[0].label));
   assert.ok(!/—/.test(asW(F.branchOptionsFor(twoCountry, 'Jordan'))[0].label),
     'the country is still suffixed once there is only one list to show');
   assert.ok(!/—/.test(asW(F.branchOptionsFor(oneCountry, null))[0].label));
