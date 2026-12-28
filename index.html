@@ -15946,10 +15946,19 @@
       });
       document.getElementById("ra-add").addEventListener("click", function () {
         var role = document.getElementById("ra-role").value, lvl = document.getElementById("ra-level").value;
-        db.from("role_access").upsert({ krom_role: role, table_key: document.getElementById("ra-table").value,
-          can_edit: lvl !== "view", can_manage: lvl === "manage", staff_fields_only: lvl === "staff", shops: document.getElementById("ra-shops").value }).then(function (x) {
-          if (x.error) { window.alert("Could not add: " + x.error.message); return; }
-          resyncRole(role).then(function () { renderRolesManager(); loadUsers(); });
+        var tsel = document.getElementById("ra-table"), tkey = tsel.value, tname = tsel.options[tsel.selectedIndex].text, shops = document.getElementById("ra-shops").value;
+        // Say how many people this reaches before it saves (Anan 2026-12-27: operations alone can be 19).
+        // Only people who have signed in with KROM+ are known here; the rest get it at their next sign-in.
+        db.from("profiles").select("id", { count: "exact", head: true }).eq("krom_role", role).then(function (c) {
+          var n = c && !c.error && typeof c.count === "number" ? c.count : null;
+          if (!window.confirm("Open \u201c" + tname + "\u201d for every " + role + "?\n\n" +
+            (n === null ? "Could not count them." : n + (n === 1 ? " person" : " people") + " with this role have signed in with KROM+ so far and get it now.") +
+            "\nEveryone else with this role gets it at their next KROM+ sign-in.")) return;
+          db.from("role_access").upsert({ krom_role: role, table_key: tkey,
+            can_edit: lvl !== "view", can_manage: lvl === "manage", staff_fields_only: lvl === "staff", shops: shops }).then(function (x) {
+            if (x.error) { window.alert("Could not add: " + x.error.message); return; }
+            resyncRole(role).then(function () { renderRolesManager(); loadUsers(); });
+          });
         });
       });
       renderNamedLists(box);
