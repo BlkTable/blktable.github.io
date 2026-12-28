@@ -5,7 +5,7 @@ const path = require("path");
 const assert = require("assert");
 const vm = require("vm");
 
-const page = fs.readFileSync(path.join(__dirname, "..", "..", "apply", "index.html"), "utf8");
+const page = fs.readFileSync(path.join(__dirname, "..", "..", "apply", "index.html"), "utf8").replace(/\r\n/g, "\n");  // Windows checkouts are CRLF
 const dash = fs.readFileSync(path.join(__dirname, "..", "..", "index.html"), "utf8");
 let n = 0;
 function t(name, fn) { fn(); n++; }
