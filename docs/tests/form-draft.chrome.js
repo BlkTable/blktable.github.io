@@ -44,6 +44,11 @@ try {
     removeItem: function (k) { delete window.__store.map[k]; }
   } });
 } catch (e) { window.__storeFailed = String(e && e.message); }
+// No file store here, on purpose: this file covers the browser that will not keep a photo (private
+// mode, a phone out of room). It used to rely on Chrome refusing IndexedDB to a file:// page; Chrome
+// 159 allows it, so the photo came back and the note rightly said so. Photos coming back is
+// form-draft-files.chrome.js.
+try { Object.defineProperty(window, 'indexedDB', { configurable: true, value: undefined }); } catch (e) {}
 window.TABLE = { id: 'tbl', name: 'Shop Spot Check', name_ar: null, slug: 'qc', is_active: true, kind: 'form', config_public: {} };
 function q(id, type, extra) {
   return Object.assign({ id: id, table_id: 'tbl', position: 0, label: id, label_ar: null, type: type,
@@ -195,8 +200,8 @@ until(function () { return el('fld-name'); }, 5000).then(function (booted) {
      el('fld-detail') && el('fld-detail').value === 'it was the fastest', el('fld-detail') && el('fld-detail').value);
   // The input is empty whatever happens: no page may put a file into an <input type="file">,
   // so a kept photo comes back into the control and its tiles, never into the element. And in
-  // this harness nothing comes back at all — the page is on file://, which has no origin, and
-  // Chrome refuses an origin-less page IndexedDB. That is the fallback the pages are written
+  // this harness nothing comes back at all — the stub above takes IndexedDB away, as private
+  // mode or a full phone does. That is the fallback the pages are written
   // to survive, and here it is being survived: the answers come back, the photo does not, and
   // the note says so rather than promising something that is not there. The photos actually
   // coming back, on a served page and across a real reload, is form-draft-files.chrome.js.

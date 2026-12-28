@@ -117,7 +117,8 @@ new MutationObserver(function () { seen.push(btn.textContent); }).observe(btn, {
 until(function () { return document.querySelectorAll('#fields input[type=file]').length > 0; }, 4000)
   .then(function (booted) {
     ok('the form drew its questions', booted);
-    ok('eight photo questions and a reading', fill() === 8, String(fill()));
+    var filled = fill();  // once: a photo question keeps what it is given, so a second fill() doubles every photo
+    ok('eight photo questions and a reading', filled === 8, String(filled));
     btn.click();
     return until(function () {
       return document.getElementById('success').style.display === 'block' || msg.textContent !== '';
@@ -156,7 +157,7 @@ until(function () { return document.querySelectorAll('#fields input[type=file]')
     ok('the button counted the photos as they went up',
        seen.some(function (s) { return /Uploading photo \\d of 8/.test(s); }), seen.join(' | '));
     ok('and it went back to Submitting before the record was written',
-       refuse >= 40 || seen[seen.length - 2] === 'Submitting…' || seen[seen.length - 1] === 'Submitting…', seen.slice(-3).join(' | '));
+       refuse >= 40 || /Submitting…$/.test(seen[seen.length - 2]) || /Submitting…$/.test(seen[seen.length - 1]), seen.slice(-3).join(' | '));
     finish();
   })
   .catch(function (e) { ok('the driver ran to the end', false, String(e && e.message)); finish(); });

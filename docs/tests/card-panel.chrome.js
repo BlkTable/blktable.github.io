@@ -43,7 +43,7 @@ function grab(name) {
   }
   throw new Error('unbalanced function ' + name);
 }
-const fns = ['esc', 'isFileField', 'cardKey', 'cardLocal', 'cardHas', 'cardPrefs', 'cardSave',
+const fns = ['esc', 'isFileField', 'cardKey', 'cardLocal', 'cardMine', 'cardHas', 'pseudoCols', 'isPseudoCol', 'isScorerField', 'prefsClearKeys', 'cardReset', 'cardPrefs', 'cardSave',
              'cardChoosable', 'summaryFields', 'renderCardPanel'].map(grab).join('\n');
 
 const page = `<!doctype html><html><head><meta charset="utf-8"><style>${style}</style></head><body>
@@ -51,6 +51,7 @@ const page = `<!doctype html><html><head><meta charset="utf-8"><style>${style}</
 <script>
 ${fns}
 var isAdmin = true;
+var cardServerPrefs = {};   // no account prefs loaded: this browser's copy is the answer
 var redraws = 0;
 // what renderCustom does on its way past the panel
 function renderCustom() { redraws++; renderCardPanel(T, FIELDS); }

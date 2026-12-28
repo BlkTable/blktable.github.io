@@ -77,7 +77,11 @@ t('no hand-written white rgba is left in the stylesheet, outside the lightbox', 
   const left = STYLE.replace(/\/\*[\s\S]*?\*\//g, '').split('}')
     .filter(r => /rgba\(\s*255\s*,\s*255\s*,\s*255/.test(r))
     .map(r => (r.match(/^[^{]*/) || [''])[0].trim())
-    .filter(sel => !/\.lightbox/.test(sel));
+    .filter(sel => !/\.lightbox/.test(sel))
+    // A rule written for the light theme alone knows its ground: the brand look (2026-12)
+    // puts white glass on a tinted page there. The hazard is a white lift in a rule both
+    // themes share, so a selector list counts unless every selector in it is light-only.
+    .filter(sel => !sel.split(',').every(s => /^\s*:root\[data-theme="light"\]/.test(s)));
   assert.deepStrictEqual(left, [], 'white rgba left where the ground can be white: ' + left);
 });
 t('and the wash is actually used, not just declared', () => {

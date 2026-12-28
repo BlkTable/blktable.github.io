@@ -293,12 +293,14 @@ t('a question that is not asking where you ARE can opt out', () => {
 });
 
 // ---- the pre-fill must not become a silent default ----
-t('a pre-filled answer is marked as a guess in the page', () => {
-  // The hazard this feature introduces: an empty required question forces a decision, a
-  // pre-filled one gets accepted by default. So the page has to say the value was guessed
-  // and can be changed, or a wrong guess becomes a silently mislabelled record.
-  assert.ok(/change it if/i.test(SRC) || /if that is not right/i.test(SRC),
-    'the pre-filled country should carry a visible "change it if wrong" note');
+t('a pre-filled answer carries no note (owner, 2026-10-05, #158)', () => {
+  // It used to say "filled in from your location, change it if wrong". The owner had the
+  // sentence removed: the country is still pre-filled and still changeable, in silence.
+  // country-prefill.chrome.js checks the same on the drawn page.
+  const fill = (SRC.match(/function prefillCountry\(\)[\s\S]*?\n  \}/) || [''])[0].replace(/^\s*\/\/.*$/gm, '');
+  assert.ok(fill, 'could not find prefillCountry');
+  assert.ok(!/prefillNoteEl\s*=|createElement|from your location|change it if/i.test(fill),
+    'prefillCountry draws a note again');
 });
 t('the note goes away once the answer stops being the guess', () => {
   assert.ok(/syncPrefillNote/.test(SRC),

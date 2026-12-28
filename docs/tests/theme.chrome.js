@@ -137,11 +137,13 @@ function measure(theme) {
     sidebar: bgOf(document.getElementById('sidebar')),
     placeholder: getComputedStyle(document.querySelector('input'), '::placeholder').color,
     worstChip: { sel: null, r: 99 },
+    chipRatios: [],
     chips: 0
   };
   [].slice.call(chipBox.children).forEach(function (el, i) {
     var cr = ratio(bgOf(el), over(parse(getComputedStyle(el).color), bgOf(el)));
     r.chips++;
+    r.chipRatios.push(cr);
     if (cr < r.worstChip.r) r.worstChip = { sel: CHIP_SELECTORS[i], r: cr };
   });
   return r;
@@ -168,8 +170,21 @@ ok('the light theme has a light page and the dark theme a dark one',
 ok('there are chips to check at all', dark.chips >= 37, dark.chips + ' found');
 // The swap is the whole trick: the same pair, the other way round, so a chip cannot be
 // legible in one theme and not the other.
-ok('the pair swaps rather than degrades', Math.abs(dark.worstChip.r - light.worstChip.r) < 0.01,
-   dark.worstChip.r.toFixed(2) + ' vs ' + light.worstChip.r.toFixed(2));
+// Checked chip by chip. The brand look (2026-12, #195) gives good / ok / warn / bad their own
+// pair on the light ground (lime, peach and red at full strength), declared in rules that say
+// so by name; those are held to 4.5:1 above like every chip, and are left out of the swap.
+var LIGHT_ONLY = ':root[data-theme="light"] ';
+var ownLightPair = {};
+CHIP_SELECTORS.forEach(function (s) { if (s.indexOf(LIGHT_ONLY) === 0) ownLightPair[s.slice(LIGHT_ONLY.length)] = true; });
+var swapped = 0, unswapped = [];
+CHIP_SELECTORS.forEach(function (s, i) {
+  if (s.indexOf(LIGHT_ONLY) === 0 || ownLightPair[s]) return;
+  swapped++;
+  if (Math.abs(dark.chipRatios[i] - light.chipRatios[i]) >= 0.01)
+    unswapped.push(s + ' ' + dark.chipRatios[i].toFixed(2) + ' vs ' + light.chipRatios[i].toFixed(2));
+});
+ok('the pair swaps rather than degrades', swapped >= 25 && unswapped.length === 0,
+   swapped + ' chips checked; ' + unswapped.join(', '));
 
 // ---- surfaces still separate from the ground ----
 [['dark', dark], ['light', light]].forEach(function (p) {
