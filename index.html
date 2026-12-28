@@ -2312,6 +2312,14 @@
   .src-badge.icon svg { width: 14px; height: 14px; }
   table.grid th.rowno, table.grid td.rowno { width: 82px; min-width: 82px; }
   table.grid th.pin, table.grid td.pin { left: 82px; }
+  /* Phone (Anan 2026-12-27): every tap target at least 44px, and form controls at 16px so an
+     iPhone does not zoom in on focus. One block, so the desktop density above is untouched. */
+  @media (max-width: 720px) {
+    button, select, textarea, [role="tab"],
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not([type="color"]) { min-height: 44px !important; }
+    input, select, textarea { font-size: 16px !important; }
+    .btn-circle, .rec-kebab, .modal-close, .fc-rm, .cal-nav { min-width: 44px !important; }
+  }
 </style>
 </head>
 <body>
