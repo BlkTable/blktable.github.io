@@ -1363,9 +1363,21 @@
   // them. Any future control with its own callback calls this and is covered.
   function answerChanged() { applyConditions(); paintScores(); applyBranchScope(); syncPrefillNote(); }
 
+  // Older forms keep both languages in one label ("Customer Name - اسم العميل", or the Arabic
+  // first). Shown Arabic first like every other label; the stored label is not changed, because
+  // alerts and saved views name questions by it. Mixed text with more than one switch is left alone.
+  function splitLabel(label) {
+    var s = String(label || ""), AR = /[\u0600-\u06FF]/, LAT = /[A-Za-z]/;
+    var m = /^([^\u0600-\u06FF]*[A-Za-z][^\u0600-\u06FF]*?)[\s\-–\/|·]*([\u0600-\u06FF][^A-Za-z]*)$/.exec(s);
+    if (m) return { en: m[1].trim(), ar: m[2].trim() };
+    m = /^([\u0600-\u06FF][^A-Za-z]*?)[\s\-–\/|·]*([A-Za-z][^\u0600-\u06FF]*)$/.exec(s);
+    if (m && AR.test(m[1]) && LAT.test(m[2])) return { ar: m[1].trim(), en: m[2].trim() };
+    return null;
+  }
   function labelHtml(f) {
     // Arabic first; bdi keeps an English label's punctuation in place on a right-to-left page.
-    var lab = f.label_ar ? esc(f.label_ar) + ' <span class="ar">/ <bdi>' + esc(f.label) + '</bdi></span>' : '<bdi>' + esc(f.label) + '</bdi>';
+    var two = f.label_ar ? { ar: f.label_ar, en: f.label } : splitLabel(f.label);
+    var lab = two ? esc(two.ar) + ' <span class="ar">/ <bdi>' + esc(two.en) + '</bdi></span>' : '<bdi>' + esc(f.label) + '</bdi>';
     var req = f.required ? ' <span class="req">*</span>' : "";
     // An empty chip, hidden until the question is answered, so paintScores has somewhere to
     // write and the label does not reflow when the first answer arrives.
