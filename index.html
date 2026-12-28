@@ -2279,6 +2279,7 @@
   :root[data-theme="light"] #app .seg button.active, :root[data-theme="light"] .modal-overlay .seg button.active { background: #111111; color: #d8f25e; }
   /* tab counts as the KROM+ SegmentTabs badge: lime fill, ink text (Anan 2026-12-27) */
   :root[data-theme="light"] #app .tab-count, :root[data-theme="light"] #app .pipe-tab .n { display: inline-block; background: #d8f25e; color: #111111; border: 1.5px solid #111111; border-radius: 999px; padding: 0 7px; margin-left: 6px; opacity: 1; font-weight: 700; }
+  :root[data-theme="light"] #app .tab-count:empty, :root[data-theme="light"] #app .pipe-tab .n:empty { display: none; }   /* no count yet: no empty bubble */
 
   /* fields: ink outline, lime focus */
   :root[data-theme="light"] #app input:not([type=checkbox]):not([type=radio]), :root[data-theme="light"] #app select, :root[data-theme="light"] #app textarea,
