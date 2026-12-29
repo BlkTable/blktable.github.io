@@ -2344,16 +2344,16 @@
     <div class="login">
       <img class="brand-logo" src="assets/blk-logo.svg" alt="BLK قهوة">
       <div class="login-card">
-        <div class="brand-sub">Sign in to continue</div>
+        <div class="brand-sub"><span dir="rtl">سجّل دخولك للمتابعة</span> · Sign in to continue</div>
         <div class="field-group">
           <!-- KROM+ sign-in for company staff (switched on 2026-12-22); email below for franchise -->
           <div id="krom-box">
-            <button class="primary" id="krom-btn" type="button">Sign in with KROM+</button>
-            <div class="brand-sub" style="margin:12px 0 2px;">Franchise or no KROM+? Use your email</div>
+            <button class="primary" id="krom-btn" type="button"><span dir="rtl" style="display:block;">الدخول عبر <bdi>KROM+</bdi></span>Sign in with KROM+</button>
+            <div class="brand-sub" style="margin:12px 0 2px;"><span dir="rtl">فرنشايز أو بدون <bdi>KROM+</bdi>؟ ادخل بالإيميل</span><br>Franchise or no KROM+? Use your email</div>
           </div>
-          <input type="email" id="email" placeholder="Email" autocomplete="username">
-          <input type="password" id="password" placeholder="Password" autocomplete="current-password">
-          <button class="primary" id="login-btn">Sign in</button>
+          <input type="email" id="email" placeholder="الإيميل · Email" autocomplete="username">
+          <input type="password" id="password" placeholder="كلمة السر · Password" autocomplete="current-password">
+          <button class="primary" id="login-btn"><span dir="rtl">دخول</span> · Sign in</button>
           <div class="msg err" id="login-msg"></div>
         </div>
       </div>
@@ -4460,15 +4460,15 @@
   function doLogin() {
     var email = document.getElementById("email").value.trim();
     var password = document.getElementById("password").value;
-    if (!email || !password) { loginMsg.textContent = "Enter your email and password."; return; }
+    if (!email || !password) { loginMsg.textContent = "اكتب الإيميل وكلمة السر · Enter your email and password."; return; }
     loginBtn.disabled = true; loginMsg.textContent = "";
     db.auth.signInWithPassword({ email: email, password: password })
       .then(function (res) {
         loginBtn.disabled = false;
-        if (res.error) { loginMsg.textContent = "Incorrect email or password."; return; }
+        if (res.error) { loginMsg.textContent = "الإيميل أو كلمة السر غلط · Incorrect email or password."; return; }
         showApp(res.data.session);
       })
-      .catch(function () { loginBtn.disabled = false; loginMsg.textContent = "Something went wrong. Try again."; });
+      .catch(function () { loginBtn.disabled = false; loginMsg.textContent = "صار خطأ، جرّب مرة ثانية · Something went wrong. Try again."; });
   }
   loginBtn.addEventListener("click", doLogin);
   // KROM+ sign-in (company staff). krom.html finishes it; the state proves the answer is for this tab.
