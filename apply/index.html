@@ -192,10 +192,10 @@
 
   /* Sharp look (owner 2026-12-22): cool ground with a faint dot grid, white surfaces, deep ink. */
   :root { --bg: #f2f3f5; --bg-3: #f6f7f9; --text: #0a0a0a; --muted: #6b7280; --silver: #0a0a0a; --silver-hi: #0a0a0a; --silver-lo: #374151;
-    --line: #e5e7eb; --line-2: #d1d5db; --field-border: #e5e7eb; --accent: #0a0a0a; --ring: 0 0 0 3px rgba(200,255,0,0.6); }
+    --line: #e5e7eb; --line-2: #d1d5db; --field-border: #e5e7eb; --accent: #0a0a0a; --ring: 0 0 0 2px #ffffff, 0 0 0 4px #111111; }
   html, body, .wrap { background-color: #f2f3f5 !important; background-image: radial-gradient(rgba(10,10,10,0.07) 1px, transparent 1px) !important; background-size: 18px 18px !important; }
   .intro { background: #f6f7f9 !important; }
-  input:focus, select:focus, textarea:focus { border-color: #0a0a0a !important; box-shadow: 0 0 0 3px rgba(200,255,0,0.55) !important; }
+  input:focus, select:focus, textarea:focus { border-color: #0a0a0a !important; box-shadow: none !important; outline: 2px solid #0a0a0a !important; outline-offset: 2px; }
 
   /* BLK brand look (owner 2026-12-22): KROM+ colours at full strength, ink outlines, hard offset shadows.
      Questions and wording untouched. */
@@ -208,11 +208,11 @@
     background-attachment: fixed !important; }
   .card { background: #ffffff !important; border: 1.5px solid #111111 !important; box-shadow: 6px 6px 0 #111111 !important; border-radius: 16px !important; }
   .card input:not([type=checkbox]):not([type=radio]), .card select, .card textarea { border-color: #111111 !important; }
-  .card input:focus, .card select:focus, .card textarea:focus { border-color: #111111 !important; box-shadow: 0 0 0 3px #d8f25e !important; outline: none !important; }
-  .submit { background: #d8f25e !important; color: #111111 !important; border: 1.5px solid #111111 !important; border-radius: 12px !important;
-    box-shadow: 3px 3px 0 #111111 !important; font-weight: 800 !important; transition: transform .08s ease, box-shadow .08s ease; }
-  .submit:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 #111111 !important; }
-  .submit:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #111111 !important; }
+  .card input:focus, .card select:focus, .card textarea:focus { border-color: #111111 !important; box-shadow: none !important; outline: 2px solid #111111 !important; outline-offset: 2px; }
+  .submit { background: #111111 !important; color: #ffffff !important; border: 1.5px solid #111111 !important; border-radius: 12px !important;
+    box-shadow: none !important; font-weight: 800 !important; transition: transform .08s ease, box-shadow .08s ease; }
+  .submit:hover { transform: translate(-1px, -1px); }
+  .submit:active { transform: translate(2px, 2px); }
   input[type=checkbox], input[type=radio] { accent-color: #111111; }
 </style>
 </head>
