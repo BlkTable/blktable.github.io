@@ -37,6 +37,10 @@ const CASES = [
   { page: 'apply/index.html', body: FORM, focus: ['.submit', '.file-btn', '#i'], tall: ['.file-btn', '.submit'] },
   { page: 'cast/index.html', body: FORM, focus: ['.submit', '.file-btn', '#i'], tall: ['.file-btn', '.submit'] },
   { page: 'index.html', body: login, focus: ['#krom-btn', '#login-btn', '#email', '#password'], tall: ['#krom-btn', '#login-btn'] },
+  { page: 'index.html', body: '<div id="app"><aside class="sidebar"><button class="side-item" id="si">Table</button></aside><button class="primary" id="pr">Save</button>' +
+    '<input class="ed-in" id="ed"><input class="u-inp" id="ui"><div class="bld-stage"><input class="st-label" id="st"></div><button class="tb-btn" id="tb">Filter</button></div>' +
+    '<div class="modal-overlay"><div class="modal"><button class="modal-close" id="mc">x</button><button class="btn-save" id="bs">Save</button></div></div>',
+    focus: ['#si', '#pr', '#ed', '#ui', '#st', '#tb', '#mc', '#bs'], tall: [] },
   { page: 'audit/index.html', body: '<div id="gate" class="gate"><button class="btn" id="b">Sign in</button><input id="i"></div>', focus: ['#b', '#i'], tall: [] },
 ];
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'blk-look-'));
@@ -52,7 +56,7 @@ CASES.forEach((c, n) => {
   const file = path.join(dir, n + '.html');
   fs.writeFileSync(file, html);
   const run = cp.spawnSync(chrome, ['--headless=new', '--disable-gpu', '--window-size=375,800', '--virtual-time-budget=3000', '--dump-dom', 'file:///' + file.replace(/\\/g, '/')],
-    { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+    { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 40000 });
   const block = ((run.stdout || '').match(/<pre id="out">([\s\S]*?)<\/pre>/) || [])[1] || '';
   ok(c.page + ' rendered', /END/.test(block), (run.stderr || '').slice(0, 300));
   block.split('\n').forEach(l => {
