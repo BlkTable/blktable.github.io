@@ -2241,8 +2241,8 @@
   :root[data-theme="light"] #app .sidebar { background: rgba(255,255,255,0.55); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-right: 1.5px solid #111111; color: #111111; }
   :root[data-theme="light"] #app .sidebar .side-item { color: #111111; }
   :root[data-theme="light"] #app .sidebar .side-item:hover { background: rgba(216,242,94,0.45); color: #111111; }
-  :root[data-theme="light"] #app .sidebar .side-item.active { background: #111111; color: #d8f25e; box-shadow: 3px 3px 0 #ff7a3d; }
-  :root[data-theme="light"] #app .sidebar .side-item.active .side-label, :root[data-theme="light"] #app .sidebar .side-item.active .side-gear { color: #d8f25e; }
+  :root[data-theme="light"] #app .sidebar .side-item.active { background: #111111; color: #ffffff; box-shadow: 3px 3px 0 #ff7a3d; }
+  :root[data-theme="light"] #app .sidebar .side-item.active .side-label, :root[data-theme="light"] #app .sidebar .side-item.active .side-gear { color: #ffffff; }
   :root[data-theme="light"] #app .sidebar .side-cat, :root[data-theme="light"] #app .sidebar .side-ws-new,
   :root[data-theme="light"] #app .sidebar .side-item.side-ws .side-label, :root[data-theme="light"] #app .sidebar .side-gear { color: #555149; }
   :root[data-theme="light"] #app .sidebar .side-foot { border-top: 1.5px solid #111111; }
@@ -2265,29 +2265,37 @@
   :root[data-theme="light"] #app table.grid tbody tr:hover td { background: #fff3ea; }
   :root[data-theme="light"] #app table.grid tbody tr:hover td:first-child { box-shadow: inset 4px 0 0 #ff7a3d; }
 
-  /* buttons: lime, ink text, ink outline, press-in */
+  /* buttons: ink, white text, press-in (actions are ink, Anan 2026-12-28) */
   :root[data-theme="light"] #app button.primary, :root[data-theme="light"] .modal-overlay button.primary,
   :root[data-theme="light"] #app .btn-save, :root[data-theme="light"] .modal-overlay .btn-save {
-    background: #d8f25e; color: #111111; border: 1.5px solid #111111; border-radius: 12px; box-shadow: 3px 3px 0 #111111; font-weight: 700;
+    background: #111111; color: #ffffff; border: 1.5px solid #111111; border-radius: 12px; box-shadow: none; font-weight: 700;
     transition: transform .08s ease, box-shadow .08s ease; }
   :root[data-theme="light"] #app button.primary:hover, :root[data-theme="light"] .modal-overlay button.primary:hover,
-  :root[data-theme="light"] #app .btn-save:hover, :root[data-theme="light"] .modal-overlay .btn-save:hover { background: #d8f25e; transform: translate(-1px, -1px); box-shadow: 4px 4px 0 #111111; }
+  :root[data-theme="light"] #app .btn-save:hover, :root[data-theme="light"] .modal-overlay .btn-save:hover { background: #111111; transform: translate(-1px, -1px); }
   :root[data-theme="light"] #app button.primary:active, :root[data-theme="light"] .modal-overlay button.primary:active,
-  :root[data-theme="light"] #app .btn-save:active, :root[data-theme="light"] .modal-overlay .btn-save:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #111111; }
+  :root[data-theme="light"] #app .btn-save:active, :root[data-theme="light"] .modal-overlay .btn-save:active { transform: translate(2px, 2px); }
   :root[data-theme="light"] #app .btn-del, :root[data-theme="light"] .modal-overlay .btn-del { background: #ffd8e5; color: #111111; border: 1.5px solid #111111; border-radius: 12px; }
   :root[data-theme="light"] #app .seg, :root[data-theme="light"] .modal-overlay .seg { border: 1.5px solid #111111; border-radius: 12px; background: #ffffff; }
-  :root[data-theme="light"] #app .seg button.active, :root[data-theme="light"] .modal-overlay .seg button.active { background: #111111; color: #d8f25e; }
-  /* tab counts as the KROM+ SegmentTabs badge: lime fill, ink text (Anan 2026-12-27) */
-  :root[data-theme="light"] #app .tab-count, :root[data-theme="light"] #app .pipe-tab .n { display: inline-block; background: #d8f25e; color: #111111; border: 1.5px solid #111111; border-radius: 999px; padding: 0 7px; margin-left: 6px; opacity: 1; font-weight: 700; }
+  :root[data-theme="light"] #app .seg button.active, :root[data-theme="light"] .modal-overlay .seg button.active { background: #111111; color: #ffffff; }
+  /* tabs as the KROM+ SegmentTabs (Anan 2026-12-28, from storeNotes/parts.tsx): cream track, ink active tab with a lime count, white counts on the rest */
+  :root[data-theme="light"] #app .seg.tabs, :root[data-theme="light"] #app .pipe-tabs { display: flex; gap: 4px; padding: 4px; height: auto; background: #faf6ec; border: 1px solid #e6e1d3; border-radius: 16px; }
+  :root[data-theme="light"] #app .seg.tabs button, :root[data-theme="light"] #app .pipe-tab { flex: 1 1 0; min-height: 44px; padding: 0 8px; border: none; border-radius: 12px; background: none; color: #111111; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  :root[data-theme="light"] #app .pipe-tab { flex: 1 1 auto; }   /* a table can have many stages: let them wrap */
+  :root[data-theme="light"] #app .seg.tabs button.active, :root[data-theme="light"] #app .pipe-tab.active { background: #111111; color: #ffffff; }
+  :root[data-theme="light"] #app .tab-count, :root[data-theme="light"] #app .pipe-tab .n { display: inline-block; min-width: 20px; padding: 0 6px; margin: 0; border-radius: 999px; background: #ffffff; color: #111111; border: 1px solid #e6e1d3; font-size: 11px; font-weight: 800; line-height: 18px; text-align: center; opacity: 1; }
+  :root[data-theme="light"] #app .active .tab-count, :root[data-theme="light"] #app .pipe-tab.active .n { background: #d8f25e; border-color: #d8f25e; }
   :root[data-theme="light"] #app .tab-count:empty, :root[data-theme="light"] #app .pipe-tab .n:empty { display: none; }   /* no count yet: no empty bubble */
 
-  /* fields: ink outline, lime focus */
+  /* fields: ink outline */
   :root[data-theme="light"] #app input:not([type=checkbox]):not([type=radio]), :root[data-theme="light"] #app select, :root[data-theme="light"] #app textarea,
   :root[data-theme="light"] .modal-overlay input:not([type=checkbox]):not([type=radio]), :root[data-theme="light"] .modal-overlay select, :root[data-theme="light"] .modal-overlay textarea {
     border-color: #111111; }
   :root[data-theme="light"] #app input:focus, :root[data-theme="light"] #app select:focus, :root[data-theme="light"] #app textarea:focus,
   :root[data-theme="light"] .modal-overlay input:focus, :root[data-theme="light"] .modal-overlay select:focus, :root[data-theme="light"] .modal-overlay textarea:focus {
-    border-color: #111111; box-shadow: 0 0 0 3px #d8f25e; outline: none; }
+    border-color: #111111; box-shadow: none; }
+  /* focus: an ink ring with a 2px gap, so it shows around an ink button too (Anan 2026-12-28: lime is done or "you", actions are ink) */
+  :root[data-theme="light"] #app, :root[data-theme="light"] .modal-overlay { --ring: 0 0 0 0 transparent; }
+  :root[data-theme="light"] #app :focus-visible, :root[data-theme="light"] .modal-overlay :focus-visible { outline: 2px solid #111111; outline-offset: 2px; }
   :root[data-theme="light"] input[type=checkbox], :root[data-theme="light"] input[type=radio] { accent-color: #111111; }
 
   /* status: lime done, peach waiting, red late, pink the customer's side (Anan 2026-12-27: lime and peach mean only that) */
@@ -2322,6 +2330,8 @@
     input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not([type="color"]) { min-height: 44px !important; }
     input, select, textarea { font-size: 16px !important; }
     .btn-circle, .rec-kebab, .modal-close, .fc-rm, .cal-nav { min-width: 44px !important; }
+    .hd-btn, .nav-toggle { position: relative; }   /* the top bar has no room for 44px boxes: widen the tap area, not the icon */
+    .hd-btn::before, .nav-toggle::before { content: ""; position: absolute; top: 0; bottom: 0; left: -6px; right: -6px; }
     .seg { height: auto !important; }          /* its 28px pill cannot hold 44px buttons */
     .profile-btn .pf-meta { display: none; }   /* the name pushed the top bar off the screen */
     .base-bar { flex-wrap: wrap !important; height: auto !important; row-gap: 4px; }   /* count, alerts and refresh drop to a second row */
