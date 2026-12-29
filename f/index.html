@@ -292,7 +292,6 @@
      Questions and wording untouched. */
   html, body, .wrap {
     background:
-      radial-gradient(900px 520px at -10% -10%, rgba(216,242,94,0.45), transparent 60%),
       radial-gradient(700px 460px at 110% 0%, rgba(255,122,61,0.20), transparent 60%),
       radial-gradient(800px 640px at 100% 110%, rgba(255,216,229,0.8), transparent 60%),
       #f7f7f2 !important;
@@ -305,6 +304,9 @@
   .submit:hover { transform: translate(-1px, -1px); }
   .submit:active { transform: translate(2px, 2px); }
   input[type=checkbox], input[type=radio] { accent-color: #111111; }
+  /* Anan 2026-12-29: the focus ring is an outline, so a box-shadow reset on a button cannot hide it; Choose photo is 44px like the rest. */
+  button:focus-visible, a:focus-visible { outline: 2px solid #111111; outline-offset: 2px; }
+  .file-btn { min-height: 44px; }
 </style>
 </head>
 <body>
