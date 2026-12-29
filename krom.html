@@ -17,7 +17,7 @@
 <body>
 <!-- Finishes a KROM+ sign-in (plans/krom-signin.md): the krom-signin function sends the person here with a
      one-time code and the state in the # part. The code becomes a normal session, then back to the page they came from. -->
-<main><img src="assets/blk-logo.svg" alt="BLK"><h1 id="t">Signing you in…</h1><p id="m"></p></main>
+<main><img src="assets/blk-logo.svg" alt="BLK"><h1 id="t"><span dir="rtl" style="display:block">جاري تسجيل دخولك…</span>Signing you in…</h1><p id="m"></p></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.3" integrity="sha384-l8ah+VgaWtk1mvOe9VC+OirC6qHFF4yH7l7mKRidV9MSti3E9F463bMp6ZVN4kuC" crossorigin="anonymous"></script>
 <script>
 (function () {
@@ -26,16 +26,17 @@
   var want = sessionStorage.getItem("krom_state"), back = sessionStorage.getItem("krom_return") || "/";
   sessionStorage.removeItem("krom_state");
   if (!/^\/[A-Za-z0-9\/._-]*$/.test(back)) back = "/";
+  function bi(ar, en) { return '<span dir="rtl" style="display:block">' + ar + "</span>" + en; }   // Arabic first, then English
   var words = {
-    no_access: "You signed in with KROM+, but your job role has nothing in BLK Tables yet. Ask your admin.",
-    not_active: "Your employee record is not active in BlkHR. Ask HR.",
-    used_token: "That sign-in was already used. Try again.",
-    bad_token: "KROM+ sign-in could not be checked. Try again.",
-    bad_state: "This sign-in was not started from this tab. Try again."
+    no_access: bi("دخلت عبر <bdi>KROM+</bdi>، بس وظيفتك ما إلها شي على <bdi>BLK Tables</bdi> لسا. اسأل الأدمن.", "You signed in with KROM+, but your job role has nothing in BLK Tables yet. Ask your admin."),
+    not_active: bi("ملفك كموظف مش فعّال على <bdi>BlkHR</bdi>. اسأل الموارد البشرية.", "Your employee record is not active in BlkHR. Ask HR."),
+    used_token: bi("هذا الدخول مستخدم من قبل. جرّب مرة ثانية.", "That sign-in was already used. Try again."),
+    bad_token: bi("ما قدرنا نتحقق من دخول <bdi>KROM+</bdi>. جرّب مرة ثانية.", "KROM+ sign-in could not be checked. Try again."),
+    bad_state: bi("هذا الدخول ما بدأ من هذه الصفحة. جرّب مرة ثانية.", "This sign-in was not started from this tab. Try again.")
   };
   function fail(code) {
-    document.getElementById("t").textContent = "Could not sign you in";
-    document.getElementById("m").innerHTML = (words[code] || "Something went wrong. Try again.") + ' <br><br><a href="' + back + '">Back to sign in</a>';
+    document.getElementById("t").innerHTML = bi("ما قدرنا نسجّل دخولك", "Could not sign you in");
+    document.getElementById("m").innerHTML = (words[code] || bi("صار خطأ، جرّب مرة ثانية.", "Something went wrong. Try again.")) + ' <br><br><a href="' + back + '">رجوع لتسجيل الدخول · Back to sign in</a>';
   }
   if (!want || p.get("state") !== want) return fail("bad_state");
   if (p.get("error")) return fail(p.get("error"));

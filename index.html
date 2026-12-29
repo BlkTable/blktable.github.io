@@ -251,7 +251,7 @@
     --ring: 0 0 0 3px rgba(17,17,17,0.18);
     --shadow-pop: 0 0 0 1px #e6e1d3, 0 12px 32px -12px rgba(17,17,17,0.18);
     --scrim: rgba(17,17,17,0.32);
-    --selection: rgba(216,242,94,0.55);
+    --selection: rgba(17,17,17,0.16);
     --r-s: 8px; --r-m: 12px;
   }
   :root[data-theme="light"] .card { border-radius: 16px; box-shadow: none; }
@@ -2167,8 +2167,8 @@
     --line: #e5e7eb; --line-2: #d1d5db; --field-border: #e5e7eb;
     --accent: #0a0a0a; --accent-hi: #000000;
     --sunken: #f6f7f9; --row-hover-solid: #f6f7f9;
-    --ring: 0 0 0 3px rgba(200,255,0,0.65);
-    --selection: rgba(200,255,0,0.6);
+    --ring: 0 0 0 0 transparent;
+    --selection: rgba(17,17,17,0.16);
     --shadow-pop: 0 0 0 1px #e5e7eb, 0 20px 40px -16px rgba(10,10,10,0.25);
   }
   :root[data-theme="light"] body, :root[data-theme="light"] .login-wrap {
@@ -2178,11 +2178,11 @@
   :root[data-theme="light"] .topbar { background: rgba(255,255,255,0.78); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); border-bottom: 1px solid #e5e7eb; }
   :root[data-theme="light"] .sidebar { background: rgba(255,255,255,0.9); border-right: 1px solid #e5e7eb; }
   :root[data-theme="light"] .side-item:hover { background: #f3f4f6; }
-  :root[data-theme="light"] .side-item.active { background: #0a0a0a; color: #ffffff; box-shadow: inset 3px 0 0 #c8ff00; }
+  :root[data-theme="light"] .side-item.active { background: #0a0a0a; color: #ffffff; box-shadow: inset 3px 0 0 #ff7a3d; }
   :root[data-theme="light"] h1, :root[data-theme="light"] h2, :root[data-theme="light"] .ja-title { letter-spacing: -0.035em; font-weight: 800; }
   :root[data-theme="light"] button.primary { background: #0a0a0a; transition: background .15s ease, box-shadow .15s ease; }
-  :root[data-theme="light"] button.primary:hover { background: #000000; box-shadow: 0 0 0 3px rgba(200,255,0,0.55); }
-  :root[data-theme="light"] input:focus, :root[data-theme="light"] select:focus, :root[data-theme="light"] textarea:focus { border-color: #0a0a0a; box-shadow: 0 0 0 3px rgba(200,255,0,0.55); }
+  :root[data-theme="light"] button.primary:hover { background: #000000; }
+  :root[data-theme="light"] input:focus, :root[data-theme="light"] select:focus, :root[data-theme="light"] textarea:focus { border-color: #0a0a0a; box-shadow: none; }
 
   :root[data-theme="light"] .pill.good, :root[data-theme="light"] .score-pill.good, :root[data-theme="light"] .scorechip.good { --chip-dark: #0a0a0a; --chip-light: #c8ff00; }
   :root[data-theme="light"] .score-pill.ok, :root[data-theme="light"] .scorechip.ok { --chip-dark: #0a0a0a; --chip-light: #e6ff8a; }
@@ -2193,7 +2193,7 @@
   :root[data-theme="light"] table.grid thead th, :root[data-theme="light"] table.grid thead th.pin, :root[data-theme="light"] table.grid thead th.rowno { background: #f6f7f9; color: #6b7280; }
   :root[data-theme="light"] table.grid th, :root[data-theme="light"] table.grid td { border-bottom-color: #eef0f3; }
   :root[data-theme="light"] table.grid tbody tr:hover td { background: #f6f7f9; }
-  :root[data-theme="light"] .home-card:hover { border-color: #0a0a0a; box-shadow: 0 0 0 3px rgba(200,255,0,0.45); }
+  :root[data-theme="light"] .home-card:hover { border-color: #0a0a0a; box-shadow: 0 0 0 3px rgba(17,17,17,0.12); }
   :root[data-theme="light"] .m-field.is-staff > .k::after { background: #ffb020; color: #0a0a0a; }
   .rec-col-staff { background: #f6f7f9; border-color: #e5e7eb; }
   .rec-col-staff .rec-col-h::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 999px; background: #ffb020; margin-inline-end: 6px; vertical-align: 1px; }
@@ -2204,7 +2204,7 @@
   :root[data-theme="light"] .sidebar { background: #0a0a0a; border-right: 1px solid #0a0a0a; color: #e5e7eb; }
   :root[data-theme="light"] .sidebar .side-item { color: #d1d5db; }
   :root[data-theme="light"] .sidebar .side-item:hover { background: #1a1a1a; color: #ffffff; }
-  :root[data-theme="light"] .sidebar .side-item.active { background: #c8ff00; color: #0a0a0a; box-shadow: none; }
+  :root[data-theme="light"] .sidebar .side-item.active { background: #ffffff; color: #0a0a0a; box-shadow: none; }
   :root[data-theme="light"] .sidebar .side-item.active .side-label, :root[data-theme="light"] .sidebar .side-item.active .side-gear { color: #0a0a0a; }
   :root[data-theme="light"] .sidebar .side-cat, :root[data-theme="light"] .sidebar .side-ws-new,
   :root[data-theme="light"] .sidebar .side-item.side-ws .side-label { color: #8b9099; }
@@ -2216,10 +2216,10 @@
 
   :root[data-theme="light"] .pill.good::before, :root[data-theme="light"] .pill.warn::before, :root[data-theme="light"] .pill.bad::before {
     content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 999px; background: currentColor; margin-inline-end: 6px; vertical-align: 1px; }
-  :root[data-theme="light"] table.grid tbody tr:hover td:first-child { box-shadow: inset 3px 0 0 #c8ff00; }
+  :root[data-theme="light"] table.grid tbody tr:hover td:first-child { box-shadow: inset 3px 0 0 #ff7a3d; }
   :root[data-theme="light"] .home-card, :root[data-theme="light"] .card { transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
-  :root[data-theme="light"] .home-card:hover { transform: translateY(-2px); box-shadow: 0 0 0 3px rgba(200,255,0,0.45), 0 14px 28px -18px rgba(10,10,10,0.35); }
-  :root[data-theme="light"] .section-title::before { content: ""; display: inline-block; width: 8px; height: 8px; background: #c8ff00; border: 1px solid #0a0a0a; margin-inline-end: 8px; vertical-align: 0; }
+  :root[data-theme="light"] .home-card:hover { transform: translateY(-2px); box-shadow: 0 0 0 3px rgba(17,17,17,0.12), 0 14px 28px -18px rgba(10,10,10,0.35); }
+  :root[data-theme="light"] .section-title::before { content: ""; display: inline-block; width: 8px; height: 8px; background: #ff7a3d; border: 1px solid #0a0a0a; margin-inline-end: 8px; vertical-align: 0; }
   @media (prefers-reduced-motion: reduce) { :root[data-theme="light"] .home-card:hover { transform: none; } }
 
   /* ---------- BLK brand look (owner 2026-12-22: "use our colours, more futuristic, every little detail") ----------
@@ -2232,7 +2232,6 @@
   }
   :root[data-theme="light"] body {
     background:
-      radial-gradient(1100px 600px at -10% -10%, rgba(216,242,94,0.42), transparent 60%),
       radial-gradient(900px 520px at 110% -5%, rgba(255,122,61,0.20), transparent 60%),
       radial-gradient(900px 700px at 105% 110%, rgba(255,216,229,0.75), transparent 60%),
       #f7f7f2;
@@ -2240,7 +2239,7 @@
   :root[data-theme="light"] #app .topbar { background: rgba(255,255,255,0.72); -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5); border-bottom: 1.5px solid #111111; }
   :root[data-theme="light"] #app .sidebar { background: rgba(255,255,255,0.55); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-right: 1.5px solid #111111; color: #111111; }
   :root[data-theme="light"] #app .sidebar .side-item { color: #111111; }
-  :root[data-theme="light"] #app .sidebar .side-item:hover { background: rgba(216,242,94,0.45); color: #111111; }
+  :root[data-theme="light"] #app .sidebar .side-item:hover { background: rgba(17,17,17,0.08); color: #111111; }
   :root[data-theme="light"] #app .sidebar .side-item.active { background: #111111; color: #ffffff; box-shadow: 3px 3px 0 #ff7a3d; }
   :root[data-theme="light"] #app .sidebar .side-item.active .side-label, :root[data-theme="light"] #app .sidebar .side-item.active .side-gear { color: #ffffff; }
   :root[data-theme="light"] #app .sidebar .side-cat, :root[data-theme="light"] #app .sidebar .side-ws-new,
@@ -2260,8 +2259,8 @@
   /* tables: ink header bar, fire edge on the row under the mouse */
   :root[data-theme="light"] #app table.grid thead th, :root[data-theme="light"] #app table.grid thead th.pin, :root[data-theme="light"] #app table.grid thead th.rowno {
     background: #111111; color: #ffffff; border-bottom: 0; }
-  :root[data-theme="light"] #app table.grid thead th:hover { color: #d8f25e; }
-  :root[data-theme="light"] #app table.grid thead th .sort { color: #d8f25e; }
+  :root[data-theme="light"] #app table.grid thead th:hover { text-decoration: underline; }   /* the bar is ink already, so the hover is an underline (Anan 2026-12-29: no lime on hovers) */
+  :root[data-theme="light"] #app table.grid thead th .sort { color: #ffffff; }
   :root[data-theme="light"] #app table.grid tbody tr:hover td { background: #fff3ea; }
   :root[data-theme="light"] #app table.grid tbody tr:hover td:first-child { box-shadow: inset 4px 0 0 #ff7a3d; }
 
@@ -2295,7 +2294,7 @@
     border-color: #111111; box-shadow: none; }
   /* focus: an ink ring with a 2px gap, so it shows around an ink button too (Anan 2026-12-28: lime is done or "you", actions are ink) */
   :root[data-theme="light"] #app, :root[data-theme="light"] .modal-overlay { --ring: 0 0 0 0 transparent; }
-  :root[data-theme="light"] #app :focus-visible, :root[data-theme="light"] .modal-overlay :focus-visible { outline: 2px solid #111111; outline-offset: 2px; }
+  :root[data-theme="light"] :focus-visible { outline: 2px solid #111111; outline-offset: 2px; }   /* whole page, sign-in box and menus too (Anan 2026-12-29) */
   :root[data-theme="light"] input[type=checkbox], :root[data-theme="light"] input[type=radio] { accent-color: #111111; }
 
   /* status: lime done, peach waiting, red late, pink the customer's side (Anan 2026-12-27: lime and peach mean only that) */
@@ -2311,7 +2310,7 @@
   :root[data-theme="light"] .modal-overlay .rec-col-staff .rec-col-h::before { background: #ff7a3d; }
   :root[data-theme="light"] .modal-overlay .m-field.is-staff > .k::after { background: #ff7a3d; color: #111111; }
   :root[data-theme="light"] .modal-overlay .modal-close { border: 1.5px solid #111111; color: #111111; background: #ffffff; }
-  :root[data-theme="light"] .modal-overlay .modal-close:hover { background: #d8f25e; }
+  :root[data-theme="light"] .modal-overlay .modal-close:hover { background: #111111; color: #ffffff; }
   @media (prefers-reduced-motion: reduce) {
     :root[data-theme="light"] #app .home-card:hover, :root[data-theme="light"] #app button.primary:hover, :root[data-theme="light"] #app .btn-save:hover { transform: none; } }
 
@@ -2345,16 +2344,16 @@
     <div class="login">
       <img class="brand-logo" src="assets/blk-logo.svg" alt="BLK قهوة">
       <div class="login-card">
-        <div class="brand-sub">Sign in to continue</div>
+        <div class="brand-sub"><span dir="rtl">سجّل دخولك للمتابعة</span> · Sign in to continue</div>
         <div class="field-group">
           <!-- KROM+ sign-in for company staff (switched on 2026-12-22); email below for franchise -->
           <div id="krom-box">
-            <button class="primary" id="krom-btn" type="button">Sign in with KROM+</button>
-            <div class="brand-sub" style="margin:12px 0 2px;">Franchise or no KROM+? Use your email</div>
+            <button class="primary" id="krom-btn" type="button"><span dir="rtl" style="display:block;">الدخول عبر <bdi>KROM+</bdi></span>Sign in with KROM+</button>
+            <div class="brand-sub" style="margin:12px 0 2px;"><span dir="rtl">فرنشايز أو بدون <bdi>KROM+</bdi>؟ ادخل بالإيميل</span><br>Franchise or no KROM+? Use your email</div>
           </div>
-          <input type="email" id="email" placeholder="Email" autocomplete="username">
-          <input type="password" id="password" placeholder="Password" autocomplete="current-password">
-          <button class="primary" id="login-btn">Sign in</button>
+          <input type="email" id="email" placeholder="الإيميل · Email" autocomplete="username">
+          <input type="password" id="password" placeholder="كلمة السر · Password" autocomplete="current-password">
+          <button class="primary" id="login-btn"><span dir="rtl">دخول</span> · Sign in</button>
           <div class="msg err" id="login-msg"></div>
         </div>
       </div>
@@ -4461,15 +4460,15 @@
   function doLogin() {
     var email = document.getElementById("email").value.trim();
     var password = document.getElementById("password").value;
-    if (!email || !password) { loginMsg.textContent = "Enter your email and password."; return; }
+    if (!email || !password) { loginMsg.textContent = "اكتب الإيميل وكلمة السر · Enter your email and password."; return; }
     loginBtn.disabled = true; loginMsg.textContent = "";
     db.auth.signInWithPassword({ email: email, password: password })
       .then(function (res) {
         loginBtn.disabled = false;
-        if (res.error) { loginMsg.textContent = "Incorrect email or password."; return; }
+        if (res.error) { loginMsg.textContent = "الإيميل أو كلمة السر غلط · Incorrect email or password."; return; }
         showApp(res.data.session);
       })
-      .catch(function () { loginBtn.disabled = false; loginMsg.textContent = "Something went wrong. Try again."; });
+      .catch(function () { loginBtn.disabled = false; loginMsg.textContent = "صار خطأ، جرّب مرة ثانية · Something went wrong. Try again."; });
   }
   loginBtn.addEventListener("click", doLogin);
   // KROM+ sign-in (company staff). krom.html finishes it; the state proves the answer is for this tab.
