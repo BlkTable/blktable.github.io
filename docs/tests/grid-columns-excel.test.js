@@ -14,9 +14,10 @@ const store = {};
 const localStorage = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } };
 let spans = false;
 const tableSpansCountries = () => spans;
-const NAMES = ['colsKey', 'customCols', 'isPseudoCol', 'gridAvail', 'gridCols', 'saveGridCols', 'moveCol', 'showCol',
+const NAMES = ['exportMatrix', 'colsKey', 'customCols', 'isPseudoCol', 'gridAvail', 'gridCols', 'saveGridCols', 'moveCol', 'showCol',
   'crc32', 'zipStore', 'xmlEsc', 'xlsxColName', 'xlsxParts', 'csvCell'];
 const api = new Function('localStorage', 'tableSpansCountries',
+  'var currentCustom = null; function customCellText(c, d) { return d[c.id]; } function fmtDate(v) { return v; } function recordCountryText() { return ""; }' +
   'var GRID_V2 = "__v2", CRC_T = null;' + NAMES.map(grab).join('\n') + '\nreturn {' + NAMES.join(',') + '};')(localStorage, () => spans);
 let n = 0;
 function t(name, fn) { fn(); n++; }
@@ -88,9 +89,22 @@ t('the Excel file is a zip any reader opens, and holds the text and the numbers'
   assert.ok(sheet.includes('<c r="C4" t="inlineStr"><is><t xml:space="preserve">007</t></is></c>'));   // text that looks like a number stays text
   assert.ok(files['xl/workbook.xml'].includes('<sheet name="Customer  Complaints   2026 12"'), files['xl/workbook.xml']);   // 31 at most, none of [ ] : * ? / \\
 });
+t('a number column gives Excel a number only when that is safe', () => {
+  const col = [{ id: 'n', label: 'N', type: 'number' }, { id: 's', label: 'S', type: 'short_text' }];
+  const cell = v => api.exportMatrix([{ data: { n: v, s: v } }], col)[1];
+  assert.deepStrictEqual(cell('12.5'), [12.5, '12.5']);          // a text column never becomes a number
+  assert.deepStrictEqual(cell('-3'), [-3, '-3']);
+  assert.deepStrictEqual(cell('0'), [0, '0']);
+  assert.deepStrictEqual(cell('0.75'), [0.75, '0.75']);
+  assert.deepStrictEqual(cell('007')[0], '007');                 // leading zero: an ID
+  assert.deepStrictEqual(cell('1234567890123456')[0], '1234567890123456');   // 16 digits: Excel would round it
+  assert.deepStrictEqual(cell('12 JD')[0], '12 JD');
+  assert.deepStrictEqual(cell(undefined), ['', '']);
+});
 t('the page offers both files and exports what the grid shows', () => {
   assert.ok(/label: "Excel \(\.xlsx\)"/.test(js) && /label: "CSV"/.test(js));
   assert.ok(!/exportCustomCsv/.test(js));
+  assert.ok(/compareRows\(a, b, anyCol\)/.test(js) && /anyCol\.filter\(function \(c\) \{ return c\.id === customGroup\.id/.test(js));   // a hidden column still sorts and groups
   assert.strictEqual((js.match(/exportMenu\(/g) || []).length, 3);                // the function, Export, Export selected
 });
 console.log(n + ' grid column and Excel export tests passed');

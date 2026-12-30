@@ -10074,7 +10074,7 @@
     return out;
   }
   // Every column the grid can show, in its default order: Branch, Country (only on a table that
-  // spans countries), each question, Submitted.
+  // spans countries), each question, Submitted. A hidden column can still be sorted or grouped by.
   function gridAvail(t, fields) {
     return [{ id: "__branch", label: "Branch", type: "short_text" }]
       .concat(tableSpansCountries(t, fields) ? [{ id: "__country", label: "Country", type: "short_text" }] : [],
@@ -10243,7 +10243,8 @@
         if (c.id === "__country") return recordCountryText(s, currentCustom && currentCustom.fields);
         var v = customCellText(c, s.data || {});
         v = v == null ? "" : String(v);
-        return c.type === "number" && /^-?\d+(\.\d+)?$/.test(v) ? Number(v) : v;
+        // a leading zero or more than 15 digits is an ID, not an amount: Excel would change it
+        return c.type === "number" && /^-?(0|[1-9]\d{0,14})(\.\d+)?$/.test(v) && v.replace(/\D/g, "").length <= 15 ? Number(v) : v;
       });
     }));
   }
@@ -11988,11 +11989,14 @@
   }
   function renderCustomGrid(listEl, rows, fields, t) {
     var allCols = gridCols(t, fields);
+    // Sorting and grouping look the column up among ALL columns: hiding the column you sorted or
+    // grouped by must not quietly drop the sort or the grouping.
+    var anyCol = gridAvail(t, fields);
     if (customSort.length) {
-      rows = rows.slice().sort(function (a, b) { return compareRows(a, b, allCols); });
+      rows = rows.slice().sort(function (a, b) { return compareRows(a, b, anyCol); });
     }
     var gcol = customGroup.id
-      ? allCols.filter(function (c) { return c.id === customGroup.id; })[0] : null;
+      ? anyCol.filter(function (c) { return c.id === customGroup.id; })[0] : null;
     var groups = groupRows(rows, gcol);
     var ordered = groups.reduce(function (acc, g) { return acc.concat(g.rows); }, []);
     // Airtable's grid carries furniture as well as data: a row number that becomes a
@@ -12074,6 +12078,9 @@
       th.addEventListener("dragover", function (e) {
         if (!dragCol || dragCol === id) return;
         e.preventDefault(); e.dataTransfer.dropEffect = "move";
+        // a table wider than the screen: near the left or right edge the grid creeps sideways
+        var wrap = th.closest(".grid-wrap"), wr = wrap.getBoundingClientRect();
+        if (e.clientX > wr.right - 64) wrap.scrollLeft += 18; else if (e.clientX < wr.left + 64) wrap.scrollLeft -= 18;
         var l = side(e); th.classList.toggle("col-drop-l", l); th.classList.toggle("col-drop-r", !l);
       });
       th.addEventListener("dragleave", clear);
