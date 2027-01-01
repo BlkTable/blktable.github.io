@@ -46,6 +46,6 @@ t('builder, editor and public form all know the staff type', () => {
   assert(APP.includes('{ v: "staff", label: "Name (internal)" }'));
   assert(/f\.type === "staff"[\s\S]{0,200}stOpts\.push\(v\)/.test(APP));
   assert(/f\.type === "staff"[\s\S]{0,300}buildCombo\(f, STAFF\.map/.test(PUB));
-  assert(PUB.includes('from("staff_names")') && APP.includes('from("staff_names")'));
+  assert(PUB.includes('rpc("form_staff_names"') && APP.includes('from("staff_names")'));
 });
 console.log(n + ' passed');
