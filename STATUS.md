@@ -845,4 +845,4 @@ What works right now:
 - 2026-12-29: Anan's third round (focus ring, last lime, sign-in Arabic, Choose photo 44px, stock thank-you) live (#210) and Contact Us title + thank-you set; reply to Anan drafted, not sent; see 0-ANAN 4e.
 
 - 2026-12-30: Excel export, draggable grid columns and a complete Hide fields list live (#214); see 0-GRID.
-- 2027-01-01: public links locked down (192 forms off, 25 open), staff names per form, ink source badges, Anan's Arabic small print (#216). Replies to Anan drafted, not sent.
+- 2027-01-01: public links locked down (192 forms off, 25 open), staff names per form, ink source badges, Anan's Arabic small print (#216). Both replies to Anan sent 2027-01-01; waiting on him (sign-in on the 12 open staff forms, new-form default, his Arabic for the still-formal lines).
