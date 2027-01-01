@@ -292,7 +292,7 @@
               </div>
               <input type="tel" id="phone_local" inputmode="numeric" autocomplete="tel-national" required>
             </div>
-            <div class="hint">مفتاح الدولة يتبع الدولة التي اخترتها. قد نتواصل معك عبر واتساب.<br><bdi>The country code follows the country you chose above. We may contact you on WhatsApp.</bdi></div>
+            <div class="hint">مفتاح الدولة يتبع الدولة التي اخترتها. ممكن نتواصل معك على واتساب.<br><bdi>The country code follows the country you chose above. We may contact you on WhatsApp.</bdi></div>
           </div>
           <div class="field">
             <label for="how_found">كيف عرفتوا عن فرصة العمل؟ <span class="ar">/ <bdi>How did you find about the work opportunity?</bdi></span> <span class="req">*</span></label>
@@ -368,9 +368,9 @@
           <div class="field">
             <label>صورة الك <span class="ar">/ <bdi>Photo of yourself</bdi></span> <span class="req">*</span></label>
             <div class="file-row" id="file-row">
-              <button type="button" class="file-btn" id="file-btn">اختر صورة · Choose photo</button>
+              <button type="button" class="file-btn" id="file-btn">اختار صورة · Choose photo</button>
               <span class="file-check" id="file-check" aria-hidden="true">✓</span>
-              <span class="file-name" id="file-name">لم تُختر صورة · No photo chosen</span>
+              <span class="file-name" id="file-name">ما اخترت صورة · No photo chosen</span>
             </div>
             <input type="file" id="photo" accept="image/*">
             <div class="hint">صورة واضحة لوجهك، حتى 10 ميغابايت · <bdi>A clear photo of your face — up to 10 MB.</bdi></div>
@@ -629,9 +629,9 @@
   function chosenPhoto() { return (fileInput.files && fileInput.files[0]) || restoredPhoto || null; }
   function paintPhotoRow() {
     var fl = chosenPhoto(), has = !!fl;
-    fileName.textContent = has ? fl.name : "لم تُختر صورة · No photo chosen";
+    fileName.textContent = has ? fl.name : "ما اخترت صورة · No photo chosen";
     document.getElementById("file-check").style.display = has ? "flex" : "none";
-    document.getElementById("file-btn").textContent = has ? "تغيير الصورة · Change photo" : "اختر صورة · Choose photo";
+    document.getElementById("file-btn").textContent = has ? "تغيير الصورة · Change photo" : "اختار صورة · Choose photo";
     if (has) document.getElementById("file-row").classList.remove("invalid");
   }
   fileInput.addEventListener("change", function () {

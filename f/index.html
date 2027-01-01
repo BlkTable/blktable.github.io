@@ -2661,7 +2661,7 @@
         '<ul class="cc-list" role="listbox"></ul><div class="cc-empty" hidden>لا نتائج / No matches</div></div>' +
         '</div><input type="tel" inputmode="numeric" id="' + id + '">';
       wrap.appendChild(row);
-      var hint = document.createElement("div"); hint.className = "hint"; hint.textContent = "قد نتواصل معك عبر واتساب · We may contact you on WhatsApp."; wrap.appendChild(hint);
+      var hint = document.createElement("div"); hint.className = "hint"; hint.textContent = "ممكن نتواصل معك على واتساب · We may contact you on WhatsApp."; wrap.appendChild(hint);
       var btn = row.querySelector(".cc-btn"), menu = row.querySelector(".cc-menu"),
           flag = row.querySelector(".cc-flag"), dial = row.querySelector(".cc-dial"),
           picker = row.querySelector(".cc-picker"), local = row.querySelector("input[type=tel]"),
@@ -2753,8 +2753,8 @@
       // Plural, because a question takes up to MAX_FILES of them. "Choose photos" is also the
       // only thing on the page that tells somebody they MAY attach more than one — a person
       // who reads "Choose photo" picks one and never finds out.
-      var pickTxt = isFile ? "اختر ملفات · Choose files" : (isMedia ? "اختر صوراً أو فيديو · Choose photos or videos" : "اختر صوراً · Choose photos");
-      var noneTxt = (isMedia || isFile) ? "لم تُختر ملفات · No files chosen" : "لم تُختر صور · No photos chosen";
+      var pickTxt = isFile ? "اختار ملفات · Choose files" : (isMedia ? "اختار صور أو فيديو · Choose photos or videos" : "اختار صور · Choose photos");
+      var noneTxt = (isMedia || isFile) ? "ما اخترت ملفات · No files chosen" : "ما اخترت صور · No photos chosen";
       // What to call one of them in a count: "3 photos", but "3 files" once a video or any
       // file type is allowed, because "3 photos" over two videos is simply wrong.
       var oneWord = (isFile || isMedia) ? "file" : "photo", oneAr = (isFile || isMedia) ? "ملف" : "صورة";
@@ -3267,7 +3267,8 @@
           showClosed(al.headAr + " · " + al.head, al.bodyAr + " · " + al.body);
           return;
         }
-        var fieldsReady = db.from("app_fields").select("*").eq("table_id", table.id).order("position", { ascending: true });
+        // A real promise: the builder would send the request again on every .then().
+        var fieldsReady = Promise.resolve(db.from("app_fields").select("*").eq("table_id", table.id).order("position", { ascending: true }));
         var branchesReady = db.from("branches").select("name,name_ar,position,list_key,is_active").order("position", { ascending: true }).then(function (r) { BRANCHES = (r && !r.error && r.data) ? r.data : []; }).catch(function () { return null; });
         // Names the country a branch list belongs to, for a question offering several of
         // them. Never blocks the form: a failure leaves the list keys as their own labels.
@@ -3288,7 +3289,11 @@
           .then(function (r) { BALLOT = (r && !r.error && Array.isArray(r.data)) ? r.data : []; })
           .catch(function () { BALLOT = []; });
         // Never blocks the form: no list just means an empty Name (internal) box.
-        var staffReady = db.from("staff_names").select("name").order("name", { ascending: true }).then(function (r) { STAFF = (r && !r.error && r.data) ? r.data.map(function (x) { return x.name; }) : []; }).catch(function () { return null; });
+        // Asked for only when this form has a Name (internal) question (Anan 2026-12-30).
+        var staffReady = fieldsReady.then(function (fr) {
+          if (!fr || fr.error || !(fr.data || []).some(function (f) { return f.type === "staff"; })) return null;
+          return db.rpc("form_staff_names", { p_slug: slug }).then(function (r) { STAFF = (r && !r.error && Array.isArray(r.data)) ? r.data : []; });
+        }).catch(function () { return null; });
         Promise.all([fieldsReady, branchesReady, countriesReady, ballotReady, staffReady]).then(function (results) {
           var fRes = results[0];
           if (fRes.error) { loadFailed(fRes.error); return; }

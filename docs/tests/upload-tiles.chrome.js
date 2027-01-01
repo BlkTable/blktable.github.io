@@ -104,7 +104,7 @@ function question(f) {
 
 // ---- three photos, seen ------------------------------------------------------
 var q = question({ id: 'q1', label: 'Photo of Maestro', type: 'photo', required: true });
-ok('a fresh question shows no tiles and offers to choose', q.tiles().length === 0 && q.btn() === 'اختر صوراً · Choose photos', q.btn());
+ok('a fresh question shows no tiles and offers to choose', q.tiles().length === 0 && q.btn() === 'اختار صور · Choose photos', q.btn());
 pick(q.input, [photo('one.jpg', 11), photo('two.jpg', 12), photo('three.jpg', 13)]);
 ok('three photos draw three tiles', q.tiles().length === 3, String(q.tiles().length));
 ok('every tile shows a picture, not a filename',
@@ -144,8 +144,8 @@ ok('and the form says so rather than looking like the pick did nothing', /alread
 // ---- emptying it entirely ----------------------------------------------------
 while (host.querySelectorAll('.ft-del').length) q.del(0);
 ok('removing every photo leaves no tiles', q.tiles().length === 0);
-ok('the row goes back to saying nothing is chosen', q.row() === 'لم تُختر صور · No photos chosen', q.row());
-ok('the button goes back to offering to choose', q.btn() === 'اختر صوراً · Choose photos', q.btn());
+ok('the row goes back to saying nothing is chosen', q.row() === 'ما اخترت صور · No photos chosen', q.row());
+ok('the button goes back to offering to choose', q.btn() === 'اختار صور · Choose photos', q.btn());
 ok('the tick goes away', !q.ticked());
 ok('and a required question is unanswered again', q.ctl.validate() === false);
 
